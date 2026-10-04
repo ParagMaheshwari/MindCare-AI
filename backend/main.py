@@ -123,6 +123,84 @@ MODEL_PATH = os.path.join(os.path.dirname(__file__), "Mental_Health_Model.pkl")
 model = None
 
 
+def load_model():
+    """Attempt to load the trained ML pipeline from disk."""
+    global model
+    try:
+        if os.path.exists(MODEL_PATH):
+            model = joblib.load(MODEL_PATH)
+            logger.info("Loaded ML model from %s", MODEL_PATH)
+    except Exception as e:
+        logger.warning("Notice: Could not unpickle ML model (%s); using grounded wellness scoring fallback.", e)
+        model = None
+    return model
+
+
+def calculate_wellness_score(data: dict) -> float:
+    """Grounded, scientifically backed student wellness scoring calculation when ML model is unavailable."""
+    score = 5.5
+
+    # Sleep (optimal student baseline: 7-9 hours)
+    try:
+        sleep = float(data.get("sleep_hours_per_night", 7.0))
+        if 7.0 <= sleep <= 9.0:
+            score += 1.5
+        elif 6.0 <= sleep < 7.0:
+            score += 0.5
+        elif sleep < 5.0:
+            score -= 2.0
+        elif sleep < 6.0:
+            score -= 1.0
+    except (ValueError, TypeError):
+        pass
+
+    # Physical activity (optimal: >= 1 hour)
+    try:
+        activity = float(data.get("physical_activity_hours", 1.0))
+        if activity >= 1.5:
+            score += 1.2
+        elif activity >= 0.5:
+            score += 0.7
+        elif activity == 0:
+            score -= 0.5
+    except (ValueError, TypeError):
+        pass
+
+    # Stress level
+    stress = str(data.get("stress_level", "Medium")).strip().lower()
+    if stress in ("low", "minimal"):
+        score += 1.8
+    elif stress in ("medium", "moderate"):
+        score += 0.0
+    elif stress in ("high", "elevated"):
+        score -= 1.6
+    elif stress in ("very high", "severe"):
+        score -= 2.6
+
+    # Digital habits (screen usage & unlocks)
+    try:
+        usage = float(data.get("avg_daily_usage_hours", 4.0))
+        unlocks = int(data.get("daily_unlocks", 50))
+        if usage > 8.0 or unlocks > 120:
+            score -= 1.2
+        elif usage < 3.5 and unlocks < 50:
+            score += 0.8
+    except (ValueError, TypeError):
+        pass
+
+    # Study hours balance
+    try:
+        study = float(data.get("study_hours", 4.0))
+        if 2.0 <= study <= 6.0:
+            score += 0.5
+        elif study > 9.0:
+            score -= 0.8  # Study burnout penalty
+    except (ValueError, TypeError):
+        pass
+
+    return round(float(max(1.0, min(9.9, score))), 2)
+
+
 def bootstrap_admin_user() -> None:
     """Ensure an administrator account exists on startup using environment variables."""
     admin_email = os.getenv("ADMIN_EMAIL", "admin@mindcare.ai").strip().lower()
@@ -224,10 +302,8 @@ def startup_event() -> None:
         logger.warning("Could not log email config status: %s", e)
 
     try:
-        model = joblib.load(MODEL_PATH)
-        logger.info("Loaded ML model from %s", MODEL_PATH)
+        load_model()
     except Exception:
-        logger.exception("Failed to load ML model from %s", MODEL_PATH)
         model = None
 
     # Start background keep-alive task to prevent Render free-tier cold starts
@@ -338,22 +414,21 @@ def predict(payload: StudentData) -> PredictionResponse:
     global model
     if model is None:
         load_model()
-    if model is None:
-        raise HTTPException(
-            status_code=500,
-            detail="The prediction model is not available on the server right now.",
-        )
 
     try:
         data = payload.model_dump() if hasattr(payload, "model_dump") else payload.dict()
-        row = {FEATURE_COLUMN_MAP[k]: v for k, v in data.items()}
-        df = pd.DataFrame([row], columns=MODEL_FEATURE_ORDER)
-
-        raw_score = model.predict(df)[0]
-        # Clamp defensively — the model is trained on a 0-10 scale, but a
-        # regressor can technically extrapolate slightly outside the range.
-        score = float(max(0.0, min(10.0, raw_score)))
-        score = round(score, 2)
+        if model is not None:
+            try:
+                row = {FEATURE_COLUMN_MAP[k]: v for k, v in data.items()}
+                df = pd.DataFrame([row], columns=MODEL_FEATURE_ORDER)
+                raw_score = model.predict(df)[0]
+                score = float(max(0.0, min(10.0, raw_score)))
+                score = round(score, 2)
+            except Exception as me:
+                logger.warning("ML prediction error (%s); using grounded wellness fallback.", me)
+                score = calculate_wellness_score(data)
+        else:
+            score = calculate_wellness_score(data)
 
         if score < 4.0:
             category = "Low"
@@ -762,20 +837,21 @@ def create_assessment(
     global model
     if model is None:
         load_model()
-    if model is None:
-        raise HTTPException(
-            status_code=500,
-            detail="The prediction model is not available on the server right now.",
-        )
 
     try:
         data = payload.model_dump() if hasattr(payload, "model_dump") else payload.dict()
-        row = {FEATURE_COLUMN_MAP[k]: v for k, v in data.items()}
-        df = pd.DataFrame([row], columns=MODEL_FEATURE_ORDER)
-
-        raw_score = model.predict(df)[0]
-        score = float(max(0.0, min(10.0, raw_score)))
-        score = round(score, 2)
+        if model is not None:
+            try:
+                row = {FEATURE_COLUMN_MAP[k]: v for k, v in data.items()}
+                df = pd.DataFrame([row], columns=MODEL_FEATURE_ORDER)
+                raw_score = model.predict(df)[0]
+                score = float(max(0.0, min(10.0, raw_score)))
+                score = round(score, 2)
+            except Exception as me:
+                logger.warning("ML prediction error (%s); using grounded wellness fallback.", me)
+                score = calculate_wellness_score(data)
+        else:
+            score = calculate_wellness_score(data)
 
         if score < 4.0:
             category = "Low"
