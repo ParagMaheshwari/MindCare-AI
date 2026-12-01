@@ -1,6 +1,6 @@
 import json
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, ForeignKey, Text
+from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, ForeignKey, Text, Index, event, text
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -23,6 +23,7 @@ class User(Base):
     goals = relationship('Goal', back_populates='user', cascade='all, delete-orphan', order_by='desc(Goal.created_at)')
     chat_messages = relationship('ChatMessage', back_populates='user', cascade='all, delete-orphan', order_by='ChatMessage.created_at')
     password_reset_tokens = relationship('PasswordResetToken', back_populates='user', cascade='all, delete-orphan')
+    appointments = relationship('Appointment', back_populates='student', cascade='all, delete-orphan', order_by='desc(Appointment.start_time)')
 
     def to_dict(self):
         return {
@@ -278,5 +279,131 @@ class PasswordResetToken(Base):
             'used_at': self.used_at.isoformat() if self.used_at else None,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
+
+
+def _to_utc_iso(dt):
+    if not dt:
+        return None
+    s = dt.isoformat()
+    return s if (s.endswith('Z') or '+' in s) else f"{s}Z"
+
+
+class Counselor(Base):
+    __tablename__ = 'counselors'
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    name = Column(String(120), nullable=False)
+    specialization = Column(String(160), nullable=False)
+    bio = Column(Text, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    availabilities = relationship(
+        'CounselorAvailability',
+        back_populates='counselor',
+        cascade='all, delete-orphan',
+        order_by='CounselorAvailability.day_of_week, CounselorAvailability.start_time',
+    )
+    appointments = relationship(
+        'Appointment',
+        back_populates='counselor',
+        cascade='all, delete-orphan',
+        order_by='desc(Appointment.start_time)',
+    )
+
+    def to_dict(self, include_availability: bool = True):
+        data = {
+            'id': self.id,
+            'name': self.name,
+            'specialization': self.specialization,
+            'bio': self.bio,
+            'is_active': bool(self.is_active),
+            'created_at': _to_utc_iso(self.created_at),
+        }
+        if include_availability:
+            data['availability'] = [a.to_dict() for a in (self.availabilities or [])]
+        return data
+
+
+class CounselorAvailability(Base):
+    __tablename__ = 'counselor_availabilities'
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    counselor_id = Column(Integer, ForeignKey('counselors.id', ondelete='CASCADE'), nullable=False, index=True)
+    day_of_week = Column(Integer, nullable=False)  # 0 = Monday .. 6 = Sunday
+    start_time = Column(String(5), nullable=False)  # "HH:MM" in campus local tz (Asia/Kolkata)
+    end_time = Column(String(5), nullable=False)    # "HH:MM"
+    slot_duration_minutes = Column(Integer, default=30, nullable=False)
+
+    counselor = relationship('Counselor', back_populates='availabilities')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'counselor_id': self.counselor_id,
+            'day_of_week': self.day_of_week,
+            'start_time': self.start_time,
+            'end_time': self.end_time,
+            'slot_duration_minutes': self.slot_duration_minutes,
+        }
+
+
+class Appointment(Base):
+    __tablename__ = 'appointments'
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    student_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    counselor_id = Column(Integer, ForeignKey('counselors.id', ondelete='CASCADE'), nullable=False, index=True)
+    start_time = Column(DateTime, nullable=False, index=True)  # Stored in UTC (naive UTC)
+    end_time = Column(DateTime, nullable=False)                # Stored in UTC (naive UTC)
+    status = Column(String(20), default='BOOKED', nullable=False, index=True)  # BOOKED | CANCELLED | COMPLETED | NO_SHOW
+    note = Column(Text, nullable=True)
+    stress_level_at_booking = Column(String(20), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    student = relationship('User', back_populates='appointments')
+    counselor = relationship('Counselor', back_populates='appointments')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'student_id': self.student_id,
+            'counselor_id': self.counselor_id,
+            'counselor_name': self.counselor.name if self.counselor else None,
+            'counselor_specialization': self.counselor.specialization if self.counselor else None,
+            'start_time': _to_utc_iso(self.start_time),
+            'end_time': _to_utc_iso(self.end_time),
+            'status': self.status,
+            'note': self.note,
+            'stress_level_at_booking': self.stress_level_at_booking,
+            'created_at': _to_utc_iso(self.created_at),
+            'updated_at': _to_utc_iso(self.updated_at),
+        }
+
+
+def ensure_appointment_partial_indexes(connection, dialect_name: str) -> None:
+    """
+    Create partial unique indexes guaranteeing no two BOOKED appointments can share
+    the same (counselor_id, start_time) or (student_id, start_time).
+    Supported natively on SQLite (>= 3.8.0) and PostgreSQL.
+    """
+    if dialect_name in ('sqlite', 'postgresql'):
+        connection.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_counselor_active_slot "
+            "ON appointments (counselor_id, start_time) "
+            "WHERE status = 'BOOKED'"
+        ))
+        connection.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_student_active_slot "
+            "ON appointments (student_id, start_time) "
+            "WHERE status = 'BOOKED'"
+        ))
+
+
+@event.listens_for(Appointment.__table__, 'after_create')
+def _create_appointment_partial_indexes(target, connection, **kw):
+    ensure_appointment_partial_indexes(connection, connection.dialect.name)
+
 
 

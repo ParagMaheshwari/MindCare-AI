@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Campus Counseling & Appointments — MindCare AI</title>
+<link rel="stylesheet" href="css/style.css?v=3.1" />
+<script>
+  (function() {
+    const t = localStorage.getItem("mindcare_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+</head>
+<body data-page="counseling">
+
+<div id="app-shell-mount"></div>
+
+<div id="page-content">
+  <div class="page-head" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+    <div>
+      <h1>Campus Counseling &amp; Appointments</h1>
+      <p>Book a confidential 1-on-1 session with a campus wellness counselor or manage your upcoming visits.</p>
+    </div>
+    <div class="mc-tz-pill" id="mc-tz-indicator" title="All times automatically adapt to your timezone">
+      🕒 Times in <strong id="mc-tz-label">Asia/Kolkata</strong>
+    </div>
+  </div>
+
+  <!-- Stress-Triggered Banner (auto-rendered if user stress is HIGH or CRITICAL) -->
+  <div id="mc-counseling-stress-banner"></div>
+
+  <!-- Reschedule Mode Banner (hidden unless rescheduling an appointment) -->
+  <div id="mc-reschedule-banner" class="mc-reschedule-banner" style="display:none;">
+    <div>
+      <span class="badge badge-moderate" style="margin-bottom:4px;">Rescheduling Session</span>
+      <div id="mc-reschedule-summary" style="font-size:0.9rem; color:var(--ink);"></div>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" id="mc-cancel-reschedule-btn">Cancel Reschedule</button>
+  </div>
+
+  <!-- Primary View Tabs -->
+  <div class="mc-counseling-tabs" role="tablist" aria-label="Counseling Sections">
+    <button type="button" class="mc-ctab active" id="mc-tab-book" role="tab" aria-selected="true">
+      <span>📅 Book Appointment</span>
+    </button>
+    <button type="button" class="mc-ctab" id="mc-tab-appointments" role="tab" aria-selected="false">
+      <span>🗂️ My Appointments</span>
+      <span class="mc-ctab-badge" id="mc-upcoming-count" style="display:none;">0</span>
+    </button>
+  </div>
+
+  <!-- Panel 1: 4-Step Booking Flow -->
+  <section id="mc-book-panel" class="mc-counseling-panel">
+    <!-- 4-Step Progress Bar -->
+    <div class="mc-book-stepper card" style="margin-bottom:20px; padding:16px 20px;">
+      <div class="stepper-track" id="mc-book-stepper-track">
+        <div class="seg current" data-bstep="1"><div class="seg-fill"></div></div>
+        <div class="seg" data-bstep="2"></div>
+        <div class="seg" data-bstep="3"></div>
+        <div class="seg" data-bstep="4"></div>
+      </div>
+      <div class="mc-book-step-meta">
+        <span id="mc-book-step-label" class="step-label">Step 1 of 4: Choose a Counselor</span>
+        <span id="mc-book-step-hint" style="font-size:0.82rem; color:var(--ink-faint);">100% confidential campus support</span>
+      </div>
+    </div>
+
+    <!-- Inline Alert / Conflict Message -->
+    <div id="mc-booking-alert" class="mc-inline-error" style="display:none;" role="alert"></div>
+
+    <!-- Step 1: Choose Counselor -->
+    <div id="mc-bstep-1" class="mc-bstep-pane">
+      <div id="mc-counselors-loading" class="card" style="padding:36px; text-align:center;">
+        <div class="spinner-sm" style="margin:0 auto 12px;"></div>
+        <p style="color:var(--ink-soft); margin:0;">Loading campus counselors...</p>
+      </div>
+      <div id="mc-counselors-error" class="card" style="display:none; padding:28px; text-align:center;"></div>
+      <div id="mc-counselors-grid" class="mc-counselor-grid" style="display:none;"></div>
+    </div>
+
+    <!-- Step 2: Choose Date (next 14 days) -->
+    <div id="mc-bstep-2" class="mc-bstep-pane" style="display:none;">
+      <div class="card" style="padding:22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:1.15rem; margin:0 0 4px;">Select a Date (Next 14 Days)</h2>
+            <p style="font-size:0.86rem; color:var(--ink-soft); margin:0;" id="mc-date-counselor-subtitle">Showing available weekdays for your selected counselor.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="mc-back-to-step1">← Change Counselor</button>
+        </div>
+        <div id="mc-date-grid" class="mc-date-grid"></div>
+      </div>
+    </div>
+
+    <!-- Step 3: Choose Time Slot -->
+    <div id="mc-bstep-3" class="mc-bstep-pane" style="display:none;">
+      <div class="card" style="padding:22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:1.15rem; margin:0 0 4px;" id="mc-slot-heading">Available Time Slots</h2>
+            <p style="font-size:0.86rem; color:var(--ink-soft); margin:0;" id="mc-slot-subheading"></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost btn-sm" id="mc-refresh-slots-btn">↻ Refresh</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="mc-back-to-step2">← Change Date</button>
+          </div>
+        </div>
+
+        <div id="mc-slots-loading" style="padding:28px; text-align:center; display:none;">
+          <div class="spinner-sm" style="margin:0 auto 10px;"></div>
+          <p style="color:var(--ink-soft); margin:0;">Checking live counselor availability...</p>
+        </div>
+        <div id="mc-slots-error" style="display:none; padding:24px; text-align:center;"></div>
+        <div id="mc-slots-empty" style="display:none; padding:28px; text-align:center;" class="empty-state"></div>
+        <div id="mc-slots-grid" class="mc-slot-grid"></div>
+
+        <div class="mc-slot-legend" style="margin-top:16px;">
+          <span><i class="dot dot-avail"></i> Available</span>
+          <span><i class="dot dot-selected"></i> Selected</span>
+          <span><i class="dot dot-booked"></i> Unavailable / Booked</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Optional Note & Confirm -->
+    <div id="mc-bstep-4" class="mc-bstep-pane" style="display:none;">
+      <div class="card-elevated" style="padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <h2 style="font-size:1.2rem; margin:0;">Review &amp; Confirm Appointment</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="mc-back-to-step3">← Change Time Slot</button>
+        </div>
+
+        <div id="mc-confirm-summary" class="mc-confirm-summary-card"></div>
+
+        <div class="field" style="margin-top:18px;">
+          <label for="mc-booking-note">What would you like to talk about? <span style="font-weight:400; color:var(--ink-faint);">(Optional)</span></label>
+          <textarea id="mc-booking-note" rows="3" maxlength="1000" placeholder="e.g., Exam pressure, sleep schedule trouble, feeling overwhelmed with coursework..."></textarea>
+          <div style="font-size:0.78rem; color:var(--ink-faint); margin-top:6px;">
+            🔒 Confidential: Your note is never shared with other students or logged publicly.
+          </div>
+        </div>
+
+        <div style="margin-top:20px; display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" id="mc-step4-back-btn">Back</button>
+          <button type="button" class="btn btn-primary" id="mc-confirm-booking-btn">Confirm Appointment</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Screen -->
+    <div id="mc-bstep-confirmed" class="mc-bstep-pane" style="display:none;">
+      <div class="card-elevated mc-confirmed-card">
+        <div class="mc-confirmed-icon" aria-hidden="true">✓</div>
+        <h2 id="mc-confirmed-title" style="margin:0 0 8px;">Appointment Confirmed!</h2>
+        <p style="color:var(--ink-soft); margin:0 0 20px;" id="mc-confirmed-subtitle">
+          Your confidential counseling session is reserved. No-clash verification succeeded.
+        </p>
+        <div id="mc-confirmed-details" class="mc-confirm-summary-card" style="text-align:left;"></div>
+        <div style="margin-top:22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="mc-goto-appointments-btn">View My Appointments</button>
+          <button type="button" class="btn btn-secondary" id="mc-book-another-btn">Book Another Session</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel 2: My Appointments -->
+  <section id="mc-appointments-panel" class="mc-counseling-panel" style="display:none;">
+    <div id="mc-appts-loading" class="card" style="padding:36px; text-align:center;">
+      <div class="spinner-sm" style="margin:0 auto 12px;"></div>
+      <p style="color:var(--ink-soft); margin:0;">Loading your appointments...</p>
+    </div>
+
+    <div id="mc-appts-error" class="card" style="display:none; padding:28px; text-align:center;"></div>
+
+    <div id="mc-appts-content" style="display:none;">
+      <div class="section-gap">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2 style="font-size:1.2rem; margin:0;">Upcoming Appointments</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="mc-new-booking-shortcut">+ Book New Session</button>
+        </div>
+        <div id="mc-upcoming-list" class="mc-appts-list"></div>
+      </div>
+
+      <div class="section-gap" style="margin-top:28px;">
+        <h2 style="font-size:1.15rem; margin:0 0 12px; color:var(--ink-soft);">Past &amp; Cancelled Appointments</h2>
+        <div id="mc-past-list" class="mc-appts-list"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="js/auth.js?v=3.1"></script>
+<script src="js/storage.js?v=3.1"></script>
+<script src="js/theme.js?v=3.1"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js?v=3.1"></script>
+<script src="js/stress-config.js?v=3.1"></script>
+<script src="js/app-shell.js?v=3.1"></script>
+<script src="js/chatbot.js?v=3.1"></script>
+<script src="js/counseling.js?v=3.1"></script>
+</body>
+</html>

@@ -357,6 +357,12 @@ async function mcRunResultPage() {
       : `<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="none" stroke="var(--border)" stroke-width="12"/><circle cx="110" cy="110" r="96" fill="none" stroke="var(--moss-dark)" stroke-width="12" stroke-dasharray="603" stroke-dashoffset="${603 * (1 - score / 10)}" stroke-linecap="round"/></svg>`;
 
     const esc = (typeof mcEscape === "function") ? mcEscape : (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const stressTier = (typeof MindCareStress !== "undefined")
+      ? MindCareStress.classifyStress(formData.stress_level || record.stress_level, score)
+      : "LOW";
+    const stressBannerHTML = (typeof MindCareStress !== "undefined")
+      ? MindCareStress.renderStressPromptHTML(stressTier, { bookingUrl: `counseling.html?stress=${encodeURIComponent(stressTier)}` })
+      : "";
 
     content.innerHTML = `
       ${isGuest ? `
@@ -421,6 +427,8 @@ async function mcRunResultPage() {
           <div class="interpretation-box ${catKey}" style="margin-top:14px;">${interp.text}</div>
         </div>
       </div>
+
+      ${stressBannerHTML}
 
       <!-- Prominent Report Action Bar -->
       <div class="report-action-bar">
@@ -521,6 +529,7 @@ async function mcRunResultPage() {
           ${icons.chat || "💬"}
           <span>Chat with AI</span>
         </button>
+        <a href="counseling.html" class="btn btn-secondary">📅 Book Counselor</a>
         <a href="dashboard.html" class="btn btn-ghost">Go to Dashboard</a>
         <a href="my-results.html" class="btn btn-ghost">View History</a>
       </div>

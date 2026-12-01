@@ -70,6 +70,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     safeRender("Score Hero", "mc-score-section", () => renderScoreHero(latest, previous));
+    safeRender("Counselor Stress Banner", "mc-stress-counselor-banner", () => {
+      const bannerEl = document.getElementById("mc-stress-counselor-banner");
+      if (!bannerEl) return;
+      if (!latest || typeof MindCareStress === "undefined") {
+        bannerEl.innerHTML = "";
+        return;
+      }
+      const tier = MindCareStress.classifyFromAssessment(latest);
+      bannerEl.innerHTML = MindCareStress.renderStressPromptHTML(tier, {
+        bookingUrl: `counseling.html?stress=${encodeURIComponent(tier)}`
+      });
+    });
     safeRender("Forecast Engine", "mc-forecast-section", () => renderForecastCard(user, hist));
     safeRender("Progress Section", "mc-progress-section", () => renderProgressSection(hist));
     safeRender("Behavioral Indicators", "mc-overview-section", () => renderIndicatorsAndSuggestions(latest));

@@ -163,9 +163,31 @@ const MindCareChat = (() => {
     voiceAutoSpeak = localStorage.getItem("mindcare_voice_auto_speak") === "true";
   } catch {}
 
+  let voiceLang = "hi-IN"; // Default to Hindi (hi-IN) or restore from localStorage
+  try {
+    voiceLang = localStorage.getItem("mindcare_voice_lang") || "hi-IN";
+  } catch {}
+
   let isListening = false;
   let recognition = null;
   let currentlySpeakingIdx = null;
+
+  function mcDetectLanguage(text) {
+    if (!text) return "en";
+    if (/[\u0900-\u097F]/.test(text)) return "hi-Deva";
+    const hinglishPattern = /\b(aap|kaise|kya|hain|main|meri|mera|mujhe|tum|karo|raha|rahi|hai|ho|nahi|theek|dhanyavaad|shukriya|namaste|bataiye|kar|sakte|padhai|tanaav|madad|hoon|kuch|bahut|zyada)\b/i;
+    if (hinglishPattern.test(text)) return "hi-Latn";
+    return "en";
+  }
+
+  // Preload synthesis voices if supported
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.onvoiceschanged = () => {
+        try { window.speechSynthesis.getVoices(); } catch {}
+      };
+    } catch {}
+  }
 
   // Elements for Voice Mode Overlay & Confirm Dialog
   let voiceOverlay = null;
@@ -197,7 +219,11 @@ const MindCareChat = (() => {
 
   function saveMessages(msgs) {
     try {
-      sessionStorage.setItem(getStorageKey(), JSON.stringify(msgs));
+      if (!msgs || msgs.length === 0) {
+        sessionStorage.removeItem(getStorageKey());
+      } else {
+        sessionStorage.setItem(getStorageKey(), JSON.stringify(msgs));
+      }
     } catch {}
   }
 
@@ -209,6 +235,17 @@ const MindCareChat = (() => {
     return window.SpeechRecognition || window.webkitSpeechRecognition || null;
   }
 
+  function setVoiceLanguage(lang) {
+    voiceLang = lang;
+    try {
+      localStorage.setItem("mindcare_voice_lang", lang);
+    } catch {}
+    if (recognition) {
+      try { recognition.lang = voiceLang; } catch {}
+    }
+    updateVoiceLangUI();
+  }
+
   function initSpeechRecognition() {
     const SR = getSpeechRecognition();
     if (!SR) return null;
@@ -216,7 +253,7 @@ const MindCareChat = (() => {
       const rec = new SR();
       rec.continuous = false;
       rec.interimResults = true;
-      rec.lang = "en-US";
+      rec.lang = voiceLang || "hi-IN";
 
       rec.onstart = () => {
         isListening = true;
@@ -380,18 +417,40 @@ const MindCareChat = (() => {
     if (!plain) return;
 
     try {
+      const langType = mcDetectLanguage(plain);
       const utterance = new SpeechSynthesisUtterance(plain);
-      utterance.rate = 1.0;
+      utterance.rate = 0.95;
       utterance.pitch = 1.0;
-      utterance.lang = "en-US";
 
-      const voices = window.speechSynthesis.getVoices();
-      if (voices && voices.length > 0) {
-        const preferred = voices.find(
-          (v) => (v.lang.startsWith("en") || v.lang === "en_US") &&
-                 (v.name.includes("Natural") || v.name.includes("Google") || v.name.includes("Samantha"))
-        ) || voices.find((v) => v.lang.startsWith("en"));
-        if (preferred) utterance.voice = preferred;
+      const voices = (typeof window !== "undefined" && "speechSynthesis" in window)
+        ? window.speechSynthesis.getVoices()
+        : [];
+
+      if (langType === "hi-Deva") {
+        utterance.lang = "hi-IN";
+        if (voices && voices.length > 0) {
+          const hiVoice = voices.find(v => v.lang === "hi-IN" || v.lang === "hi_IN" || v.lang.startsWith("hi") || /hindi/i.test(v.name))
+            || voices.find(v => v.lang === "en-IN")
+            || voices.find(v => v.lang.startsWith("en"));
+          if (hiVoice) utterance.voice = hiVoice;
+        }
+      } else if (langType === "hi-Latn") {
+        // Hinglish in Roman script sounds vastly better with an Indian voice
+        utterance.lang = "hi-IN";
+        if (voices && voices.length > 0) {
+          const indVoice = voices.find(v => v.lang === "hi-IN" || v.lang === "hi_IN" || v.lang === "en-IN" || /india/i.test(v.name) || /hindi/i.test(v.name))
+            || voices.find(v => v.lang.startsWith("en"));
+          if (indVoice) utterance.voice = indVoice;
+        }
+      } else {
+        utterance.lang = "en-US";
+        if (voices && voices.length > 0) {
+          const preferred = voices.find(
+            (v) => (v.lang.startsWith("en") || v.lang === "en_US") &&
+                   (v.name.includes("Natural") || v.name.includes("Google") || v.name.includes("Samantha"))
+          ) || voices.find((v) => v.lang.startsWith("en"));
+          if (preferred) utterance.voice = preferred;
+        }
       }
 
       utterance.onstart = () => {
@@ -451,10 +510,32 @@ const MindCareChat = (() => {
   /* --------------------------------------------------------------------------
      Voice Mode Overlay State Machine
      -------------------------------------------------------------------------- */
+  function updateVoiceLangUI() {
+    const btnHi = document.getElementById("mc-vlang-hi");
+    const btnEn = document.getElementById("mc-vlang-en");
+    if (!btnHi || !btnEn) return;
+    if (voiceLang === "hi-IN") {
+      btnHi.style.borderColor = "rgba(16,185,129,0.5)";
+      btnHi.style.background = "rgba(16,185,129,0.2)";
+      btnHi.style.color = "var(--accent-emerald, #10B981)";
+      btnEn.style.borderColor = "rgba(255,255,255,0.15)";
+      btnEn.style.background = "transparent";
+      btnEn.style.color = "var(--ink-muted, #94A3B8)";
+    } else {
+      btnEn.style.borderColor = "rgba(16,185,129,0.5)";
+      btnEn.style.background = "rgba(16,185,129,0.2)";
+      btnEn.style.color = "var(--accent-emerald, #10B981)";
+      btnHi.style.borderColor = "rgba(255,255,255,0.15)";
+      btnHi.style.background = "transparent";
+      btnHi.style.color = "var(--ink-muted, #94A3B8)";
+    }
+  }
+
   function openVoiceOverlay() {
     if (!voiceOverlay) return;
     voiceOverlay.style.display = "flex";
     voiceOverlay.setAttribute("aria-hidden", "false");
+    updateVoiceLangUI();
     if (voiceAutoSpeakToggle) {
       voiceAutoSpeakToggle.checked = voiceAutoSpeak;
     }
@@ -601,8 +682,25 @@ const MindCareChat = (() => {
     isSending = false;
     stopSpeaking();
     stopListening();
+    hideTyping();
     messages = [];
-    saveMessages(messages);
+    try {
+      sessionStorage.removeItem(getStorageKey());
+      sessionStorage.removeItem("mindcare_chat_guest");
+      sessionStorage.removeItem("mindcare_chat_history");
+    } catch {}
+    if (textarea) {
+      textarea.value = "";
+      textarea.style.height = "36px";
+      textarea.disabled = false;
+      updateSendButtonState();
+    }
+    if (micBtn) {
+      micBtn.disabled = false;
+    }
+    if (voiceTranscriptPreview) {
+      voiceTranscriptPreview.textContent = "I'm listening...";
+    }
     closeClearConfirm();
     renderMessages();
   }
@@ -966,8 +1064,34 @@ const MindCareChat = (() => {
     isSending = false;
     stopSpeaking();
     stopListening();
+    hideTyping();
     closeVoiceOverlay();
     closeClearConfirm();
+
+    // Clean all conversation messages and wipe stored chat data
+    messages = [];
+    try {
+      sessionStorage.removeItem(getStorageKey());
+      sessionStorage.removeItem("mindcare_chat_guest");
+      sessionStorage.removeItem("mindcare_chat_history");
+    } catch {}
+
+    // Reset textarea input and button states
+    if (textarea) {
+      textarea.value = "";
+      textarea.style.height = "36px";
+      textarea.disabled = false;
+      updateSendButtonState();
+    }
+    if (micBtn) {
+      micBtn.disabled = false;
+    }
+    if (voiceTranscriptPreview) {
+      voiceTranscriptPreview.textContent = "I'm listening...";
+    }
+
+    // Reset view to fresh initial welcome greeting
+    renderMessages();
 
     panel.classList.remove("open");
     if (fab) fab.setAttribute("aria-expanded", "false");
@@ -1091,6 +1215,12 @@ const MindCareChat = (() => {
               </button>
             </div>
 
+            <div class="voice-lang-bar" id="mc-voice-lang-bar" style="display:flex; align-items:center; justify-content:center; gap:8px; margin: 4px 0 10px 0;">
+              <span style="font-size:0.75rem; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.04em;">Language:</span>
+              <button type="button" class="btn btn-xs voice-lang-btn" id="mc-vlang-hi" data-lang="hi-IN" style="padding:4px 12px; font-size:0.8rem; border-radius:999px; cursor:pointer; font-weight:500;">हिंदी (Hindi / Hinglish)</button>
+              <button type="button" class="btn btn-xs voice-lang-btn" id="mc-vlang-en" data-lang="en-US" style="padding:4px 12px; font-size:0.8rem; border-radius:999px; cursor:pointer; font-weight:500;">English</button>
+            </div>
+
             <div class="voice-visual-zone" id="mc-voice-visual-zone"></div>
             <div class="voice-transcript-preview" id="mc-voice-transcript-preview">"I'm listening..."</div>
             <div class="voice-card-actions" id="mc-voice-card-actions"></div>
@@ -1183,6 +1313,12 @@ const MindCareChat = (() => {
         } catch {}
       });
     }
+
+    const btnHi = document.getElementById("mc-vlang-hi");
+    const btnEn = document.getElementById("mc-vlang-en");
+    if (btnHi) btnHi.addEventListener("click", () => setVoiceLanguage("hi-IN"));
+    if (btnEn) btnEn.addEventListener("click", () => setVoiceLanguage("en-US"));
+    updateVoiceLangUI();
 
     clearBtn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -1278,6 +1414,7 @@ const MindCareChat = (() => {
     close,
     toggle,
     isOpen,
+    clearChat: executeClearChat,
     sendMessage,
     startListening,
     stopListening,
@@ -1294,6 +1431,17 @@ if (typeof window !== "undefined") {
   window.mcOpenChat = () => MindCareChat.open();
   window.mcCloseChat = () => MindCareChat.close();
   window.mcToggleChat = () => MindCareChat.toggle();
+  window.mcClearChat = () => MindCareChat.clearChat();
+
+  window.addEventListener("pagehide", () => {
+    try {
+      const email = typeof MindCareAuth !== "undefined" && MindCareAuth.getCurrentUser()?.email;
+      const key = `mindcare_chat_${email || "guest"}`;
+      sessionStorage.removeItem(key);
+      sessionStorage.removeItem("mindcare_chat_guest");
+      sessionStorage.removeItem("mindcare_chat_history");
+    } catch {}
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {

@@ -719,8 +719,16 @@ const MindCareStore = (() => {
   // Privacy & Data Destruction
   // ---------------------------------------------------------------------------
   function clearChatbotHistory() {
-    sessionStorage.removeItem("mindcare_chat_history");
-    localStorage.removeItem(KEYS.CHAT_HISTORY);
+    try {
+      sessionStorage.removeItem("mindcare_chat_history");
+      sessionStorage.removeItem("mindcare_chat_guest");
+      Object.keys(sessionStorage).forEach((k) => {
+        if (k.startsWith("mindcare_chat_")) {
+          sessionStorage.removeItem(k);
+        }
+      });
+      localStorage.removeItem(KEYS.CHAT_HISTORY);
+    } catch {}
   }
 
   function deleteAccountData(email) {

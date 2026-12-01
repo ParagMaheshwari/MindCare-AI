@@ -290,18 +290,21 @@ const MindCareAPI = (() => {
 
     if (response.status === 401) {
       const err = new Error("unauthorized");
+      err.status = 401;
       err.friendlyMessage = "Session expired or invalid. Please log in again.";
       throw err;
     }
 
     if (response.status === 403) {
       const err = new Error("forbidden");
+      err.status = 403;
       err.friendlyMessage = "Access denied.";
       throw err;
     }
 
     if (response.status === 404) {
       const err = new Error("not_found");
+      err.status = 404;
       err.friendlyMessage = "Requested record not found.";
       throw err;
     }
@@ -309,6 +312,7 @@ const MindCareAPI = (() => {
     if (!response.ok) {
       const errData = await response.json().catch(() => ({}));
       const err = new Error("request_failed");
+      err.status = response.status;
       err.friendlyMessage = errData.detail || "Failed to update record on server.";
       throw err;
     }
@@ -513,6 +517,19 @@ const MindCareAPI = (() => {
       if (timeoutId) clearTimeout(timeoutId);
 
       if (!response.ok) {
+        // Fallback to standard /chat if /chat/stream returns non-OK
+        try {
+          const fallbackData = await post("/chat", {
+            message,
+            history: history || [],
+            context: context || null,
+          });
+          const text = fallbackData.response || "";
+          if (onChunk && text) onChunk(text, text);
+          if (onDone) onDone(text);
+          return text;
+        } catch (fallbackErr) {}
+
         if (response.status === 429) {
           const err = new Error("rate_limited");
           err.friendlyMessage = "MindCare AI is receiving high traffic right now. Please wait a moment and try again.";
@@ -587,6 +604,24 @@ const MindCareAPI = (() => {
         if (onError) onError(err);
         throw err;
       }
+
+      // If streaming encountered an unexpected error before delivering any tokens, try non-streaming fallback
+      if (!activeSignal || !activeSignal.aborted) {
+        try {
+          const fallbackData = await post("/chat", {
+            message,
+            history: history || [],
+            context: context || null,
+          });
+          const text = fallbackData.response || "";
+          if (text) {
+            if (onChunk) onChunk(text, text);
+            if (onDone) onDone(text);
+            return text;
+          }
+        } catch (fbErr) {}
+      }
+
       if (networkError.friendlyMessage) {
         if (onError) onError(networkError);
         throw networkError;
@@ -721,6 +756,49 @@ const MindCareAPI = (() => {
   }
 
   // ---------------------------------------------------------------------------
+  // Campus Counselor Appointment Booking APIs
+  // ---------------------------------------------------------------------------
+
+  function getCounselors() {
+    return get("/counselors");
+  }
+
+  function getCounselorSlots(counselorId, dateStr, tz = "Asia/Kolkata") {
+    const idSeg = counselorId === null || counselorId === undefined ? "any" : String(counselorId);
+    const params = new URLSearchParams({ date: dateStr, tz: tz || "Asia/Kolkata" });
+    return get(`/counselors/${encodeURIComponent(idSeg)}/slots?${params.toString()}`);
+  }
+
+  function bookAppointment({ counselor_id = null, any_available = false, start_time, note = null, stress_level_at_booking = null, tz = "Asia/Kolkata" }) {
+    return post("/appointments", {
+      counselor_id,
+      any_available,
+      start_time,
+      note,
+      stress_level_at_booking,
+      tz,
+    });
+  }
+
+  function getMyAppointments() {
+    return get("/appointments/me");
+  }
+
+  function cancelAppointment(appointmentId) {
+    return patch(`/appointments/${encodeURIComponent(appointmentId)}/cancel`, {});
+  }
+
+  function rescheduleAppointment(appointmentId, { counselor_id = null, any_available = false, start_time, note = null, tz = "Asia/Kolkata" }) {
+    return patch(`/appointments/${encodeURIComponent(appointmentId)}/reschedule`, {
+      counselor_id,
+      any_available,
+      start_time,
+      note,
+      tz,
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // Admin Dashboard APIs (Admin-Only)
   // ---------------------------------------------------------------------------
 
@@ -843,6 +921,12 @@ const MindCareAPI = (() => {
     getGoals,
     updateGoalStatus,
     deleteGoal,
+    getCounselors,
+    getCounselorSlots,
+    bookAppointment,
+    getMyAppointments,
+    cancelAppointment,
+    rescheduleAppointment,
     getAdminStats,
     getAdminUsers,
     getAdminUserDetail,

@@ -140,7 +140,17 @@ def get_db():
 def init_db():
     from sqlalchemy import inspect
     Base.metadata.create_all(bind=engine)
-    
+
+    # Ensure partial unique indexes exist on appointments table (idempotent)
+    try:
+        from models import ensure_appointment_partial_indexes
+        inspector = inspect(engine)
+        if 'appointments' in inspector.get_table_names():
+            with engine.begin() as conn:
+                ensure_appointment_partial_indexes(conn, engine.dialect.name)
+    except Exception as idx_err:
+        logger.warning(f"Appointment index check notice: {idx_err}")
+
     # Defensive column migration for existing databases
     try:
         inspector = inspect(engine)

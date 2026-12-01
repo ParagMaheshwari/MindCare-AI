@@ -123,6 +123,15 @@ const MindCareAuth = (() => {
     localStorage.removeItem(USER_KEY);
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(USER_KEY);
+    try {
+      sessionStorage.removeItem("mindcare_chat_history");
+      sessionStorage.removeItem("mindcare_chat_guest");
+      Object.keys(sessionStorage).forEach((k) => {
+        if (k.startsWith("mindcare_chat_")) {
+          sessionStorage.removeItem(k);
+        }
+      });
+    } catch {}
     window.location.href = "login.html";
   }
 

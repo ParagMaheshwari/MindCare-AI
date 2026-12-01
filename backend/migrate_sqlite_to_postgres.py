@@ -56,7 +56,10 @@ MIGRATION_TABLES = [
     "journal_entries",
     "goals",
     "chat_messages",
-    "password_reset_tokens"
+    "password_reset_tokens",
+    "counselors",
+    "counselor_availabilities",
+    "appointments",
 ]
 
 DATETIME_COLUMNS = {
@@ -66,11 +69,15 @@ DATETIME_COLUMNS = {
     "journal_entries": ["created_at", "updated_at"],
     "goals": ["created_at", "updated_at"],
     "chat_messages": ["created_at"],
-    "password_reset_tokens": ["expires_at", "used_at", "created_at"]
+    "password_reset_tokens": ["expires_at", "used_at", "created_at"],
+    "counselors": ["created_at"],
+    "counselor_availabilities": [],
+    "appointments": ["start_time", "end_time", "created_at", "updated_at"],
 }
 
 BOOLEAN_COLUMNS = {
-    "mood_entries": ["is_voice_entry"]
+    "mood_entries": ["is_voice_entry"],
+    "counselors": ["is_active"],
 }
 
 
