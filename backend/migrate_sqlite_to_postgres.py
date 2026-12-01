@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-MindCare AI — Production SQLite to PostgreSQL Data Migration Tool
+Mindcare Campus — Production SQLite to PostgreSQL Data Migration Tool
 =================================================================
 
-This tool safely transfers all MindCare AI data from an SQLite database
+This tool safely transfers all Mindcare Campus data from an SQLite database
 (e.g., mindcare_fallback.db) to an external PostgreSQL database.
 
 Safety Guarantees:
@@ -46,7 +46,7 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(message)s",
     handlers=[logging.StreamHandler(sys.stdout)]
 )
-logger = logging.getLogger("mindcare-migration")
+logger = logging.getLogger("mindcare_campus-migration")
 
 # Dependency order for relational migration
 MIGRATION_TABLES = [
@@ -221,7 +221,7 @@ def migrate(sqlite_path: str, pg_url: str, dry_run: bool = False, skip_export: b
     parsed = urlparse(pg_url)
     safe_pg_url = f"{parsed.scheme}://{parsed.username}:***@{parsed.hostname}:{parsed.port or 5432}{parsed.path}"
     logger.info("==================================================================")
-    logger.info("  MINDCARE AI — SQLITE TO POSTGRESQL MIGRATION")
+    logger.info("  MINDCARE CAMPUS — SQLITE TO POSTGRESQL MIGRATION")
     logger.info("==================================================================")
     logger.info(f"Source Database (SQLite):     {sqlite_path}")
     logger.info(f"Target Database (PostgreSQL): {safe_pg_url}")
@@ -429,7 +429,7 @@ def migrate(sqlite_path: str, pg_url: str, dry_run: bool = False, skip_export: b
 
 
 def main():
-    parser = argparse.ArgumentParser(description="MindCare AI — SQLite to PostgreSQL Migration Tool")
+    parser = argparse.ArgumentParser(description="Mindcare Campus — SQLite to PostgreSQL Migration Tool")
     parser.add_argument(
         "--sqlite-path",
         default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "mindcare_fallback.db"),

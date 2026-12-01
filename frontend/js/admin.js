@@ -1,5 +1,5 @@
 /**
- * admin.js — MindCare AI Admin Dashboard Controller
+ * admin.js — Mindcare Campus Admin Dashboard Controller
  * Enforces role-based administrative authentication, loads centralized metrics,
  * powers the user directory, platform assessment explorer, user drilldown modal,
  * and handles CSV data exports.
@@ -7,7 +7,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   // 1. Enforce admin auth
-  const adminUser = MindCareAuth.requireAdminAuth();
+  const adminUser = MindcareCampusAuth.requireAdminAuth();
   if (!adminUser) return;
 
   // 2. Initialize application shell
@@ -73,15 +73,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (refreshBtn) refreshBtn.disabled = true;
 
       const [statsRes, usersRes, assessmentsRes] = await Promise.all([
-        MindCareAPI.getAdminStats().catch((e) => {
+        MindcareCampusAPI.getAdminStats().catch((e) => {
           console.error("Stats load failed:", e);
           return null;
         }),
-        MindCareAPI.getAdminUsers().catch((e) => {
+        MindcareCampusAPI.getAdminUsers().catch((e) => {
           console.error("Users load failed:", e);
           return { users: [] };
         }),
-        MindCareAPI.getAdminAssessments().catch((e) => {
+        MindcareCampusAPI.getAdminAssessments().catch((e) => {
           console.error("Assessments load failed:", e);
           return { assessments: [] };
         }),
@@ -252,7 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.classList.add("active");
 
     try {
-      const data = await MindCareAPI.getAdminUserDetail(userId);
+      const data = await MindcareCampusAPI.getAdminUserDetail(userId);
       if (!data || !data.user) {
         modalContent.innerHTML = `<div style="color:var(--brick); padding:20px;">Unable to load user details.</div>`;
         return;
@@ -416,13 +416,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (exportUsersBtn) {
     exportUsersBtn.addEventListener("click", () => {
-      MindCareAPI.downloadAdminUsersCSV();
+      MindcareCampusAPI.downloadAdminUsersCSV();
     });
   }
 
   if (exportAssessmentsBtn) {
     exportAssessmentsBtn.addEventListener("click", () => {
-      MindCareAPI.downloadAdminAssessmentsCSV();
+      MindcareCampusAPI.downloadAdminAssessmentsCSV();
     });
   }
 

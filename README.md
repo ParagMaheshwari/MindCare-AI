@@ -1,11 +1,11 @@
-# MindCare AI
+# Mindcare Campus
 
 A full mental-wellness web app wired up to your real `Mental_Health_Model.pkl`:
 **Auth → Dashboard → 4-step Assessment → real ML prediction → Score dashboard →
 personalized wellness suggestions → floating AI Assistant (Gemini, backend-only key).**
 
 ```
-mindcare-ai/
+mindcare-campus/
 ├── backend/
 │   ├── main.py                # FastAPI: /predict, /chat, /health
 │   ├── Mental_Health_Model.pkl

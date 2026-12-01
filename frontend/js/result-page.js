@@ -12,7 +12,7 @@
 
 async function mcRunResultPage() {
   try {
-    let user = typeof MindCareAuth !== "undefined" ? MindCareAuth.getCurrentUser() : null;
+    let user = typeof MindcareCampusAuth !== "undefined" ? MindcareCampusAuth.getCurrentUser() : null;
     let isGuest = false;
 
     if (user) {
@@ -35,19 +35,19 @@ async function mcRunResultPage() {
               <span class="mark" style="width:32px; height:32px; border-radius:50%; background:var(--moss); display:flex; align-items:center; justify-content:center;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c9 0 14-5 14-14 0 0-13-2-14 9-.4 3 0 5 0 5Z"/><path d="M5 20c0-6 3-9 8-11"/></svg>
               </span>
-              <span>MindCare AI</span>
+              <span>Mindcare Campus</span>
             </a>
             <div class="top-nav-actions" id="mc-guest-nav-actions">
               <button type="button" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme" style="width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:var(--surface); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink);">
-                ${typeof MindCareTheme !== "undefined" && MindCareTheme.get() === "dark" ? MindCareTheme.ICONS.sun : (typeof MindCareTheme !== "undefined" ? MindCareTheme.ICONS.moon : "🌓")}
+                ${typeof MindcareCampusTheme !== "undefined" && MindcareCampusTheme.get() === "dark" ? MindcareCampusTheme.ICONS.sun : (typeof MindcareCampusTheme !== "undefined" ? MindcareCampusTheme.ICONS.moon : "🌓")}
               </button>
               <a href="assessment.html" class="btn btn-secondary btn-sm">Take Assessment</a>
               <a href="login.html" class="btn btn-primary btn-sm">Log In</a>
             </div>
           </header>
         `;
-        if (typeof MindCareTheme !== "undefined") {
-          MindCareTheme.updateButtons();
+        if (typeof MindcareCampusTheme !== "undefined") {
+          MindcareCampusTheme.updateButtons();
         }
       }
     }
@@ -81,17 +81,17 @@ async function mcRunResultPage() {
     // -------------------------------------------------------------------------
     // Priority 1: Application State & Local Store (Instant Synchronous Cache)
     // -------------------------------------------------------------------------
-    if (id && typeof window !== "undefined" && window.MindCareStore && typeof window.MindCareStore.getAssessmentById === "function") {
-      record = window.MindCareStore.getAssessmentById(user ? user.email : null, id);
+    if (id && typeof window !== "undefined" && window.MindcareCampusStore && typeof window.MindcareCampusStore.getAssessmentById === "function") {
+      record = window.MindcareCampusStore.getAssessmentById(user ? user.email : null, id);
     }
-    if (!record && typeof window !== "undefined" && window.MindCareResults && typeof window.MindCareResults.getActiveResult === "function") {
-      const active = window.MindCareResults.getActiveResult();
+    if (!record && typeof window !== "undefined" && window.MindcareCampusResults && typeof window.MindcareCampusResults.getActiveResult === "function") {
+      const active = window.MindcareCampusResults.getActiveResult();
       if (active && (!id || String(active.id) === String(id))) {
         record = active;
       }
     }
-    if (!record && typeof window !== "undefined" && window.MindCareStore && typeof window.MindCareStore.getLatestAssessment === "function") {
-      const latest = window.MindCareStore.getLatestAssessment(user ? user.email : null);
+    if (!record && typeof window !== "undefined" && window.MindcareCampusStore && typeof window.MindcareCampusStore.getLatestAssessment === "function") {
+      const latest = window.MindcareCampusStore.getLatestAssessment(user ? user.email : null);
       if (latest && (!id || String(latest.id) === String(id))) {
         record = latest;
       }
@@ -133,11 +133,11 @@ async function mcRunResultPage() {
     // -------------------------------------------------------------------------
     // Priority 3: Backend MySQL API Data (when token is available)
     // -------------------------------------------------------------------------
-    if (typeof window !== "undefined" && window.MindCareAPI && typeof window.MindCareAPI.getToken === "function" && window.MindCareAPI.getToken()) {
+    if (typeof window !== "undefined" && window.MindcareCampusAPI && typeof window.MindcareCampusAPI.getToken === "function" && window.MindcareCampusAPI.getToken()) {
       if (id && !String(id).startsWith("a_") && !record) {
         try {
           console.log("[WellnessPlan] Fetching latest assessment by ID from API:", id);
-          record = await window.MindCareAPI.getAssessmentById(id);
+          record = await window.MindcareCampusAPI.getAssessmentById(id);
           console.log("[WellnessPlan] API response:", record);
         } catch (err) {
           console.warn("[WellnessPlan] API getAssessmentById warning:", err);
@@ -147,7 +147,7 @@ async function mcRunResultPage() {
       if (!record) {
         try {
           console.log("[WellnessPlan] Fetching latest assessment history from API...");
-          const history = await window.MindCareAPI.getAssessments();
+          const history = await window.MindcareCampusAPI.getAssessments();
           console.log("[WellnessPlan] API response:", history);
           if (history && history.length > 0) {
             if (id) {
@@ -155,8 +155,8 @@ async function mcRunResultPage() {
             } else {
               record = history[0];
             }
-            if (window.MindCareStore && typeof window.MindCareStore.syncAssessments === "function") {
-              window.MindCareStore.syncAssessments(user ? user.email : null, history);
+            if (window.MindcareCampusStore && typeof window.MindcareCampusStore.syncAssessments === "function") {
+              window.MindcareCampusStore.syncAssessments(user ? user.email : null, history);
             }
           }
         } catch (err) {
@@ -207,8 +207,8 @@ async function mcRunResultPage() {
     try {
       localStorage.setItem("mindcare_latest_result", JSON.stringify(record));
       sessionStorage.setItem("mindcare_latest_result", JSON.stringify(record));
-      if (typeof window !== "undefined" && window.MindCareResults && typeof window.MindCareResults.setActiveResult === "function") {
-        window.MindCareResults.setActiveResult(record);
+      if (typeof window !== "undefined" && window.MindcareCampusResults && typeof window.MindcareCampusResults.setActiveResult === "function") {
+        window.MindcareCampusResults.setActiveResult(record);
       }
     } catch {}
 
@@ -253,8 +253,8 @@ async function mcRunResultPage() {
 
     let previousRecord = null;
     let allHistory = [];
-    if (typeof MindCareStore !== "undefined" && MindCareStore.getAssessments) {
-      allHistory = MindCareStore.getAssessments(user ? user.email : null) || [];
+    if (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getAssessments) {
+      allHistory = MindcareCampusStore.getAssessments(user ? user.email : null) || [];
     }
     if (allHistory.length > 1) {
       const curIdx = allHistory.findIndex((r) => String(r.id) === String(record.id));
@@ -357,11 +357,11 @@ async function mcRunResultPage() {
       : `<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="none" stroke="var(--border)" stroke-width="12"/><circle cx="110" cy="110" r="96" fill="none" stroke="var(--moss-dark)" stroke-width="12" stroke-dasharray="603" stroke-dashoffset="${603 * (1 - score / 10)}" stroke-linecap="round"/></svg>`;
 
     const esc = (typeof mcEscape === "function") ? mcEscape : (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const stressTier = (typeof MindCareStress !== "undefined")
-      ? MindCareStress.classifyStress(formData.stress_level || record.stress_level, score)
+    const stressTier = (typeof MindcareCampusStress !== "undefined")
+      ? MindcareCampusStress.classifyStress(formData.stress_level || record.stress_level, score)
       : "LOW";
-    const stressBannerHTML = (typeof MindCareStress !== "undefined")
-      ? MindCareStress.renderStressPromptHTML(stressTier, { bookingUrl: `counseling.html?stress=${encodeURIComponent(stressTier)}` })
+    const stressBannerHTML = (typeof MindcareCampusStress !== "undefined")
+      ? MindcareCampusStress.renderStressPromptHTML(stressTier, { bookingUrl: `counseling.html?stress=${encodeURIComponent(stressTier)}` })
       : "";
 
     content.innerHTML = `
@@ -545,8 +545,8 @@ async function mcRunResultPage() {
 
     // Add goal listener
     document.getElementById("mc-add-plan-goal-btn")?.addEventListener("click", function() {
-      if (window.MindCareStore && typeof MindCareStore.saveGoal === "function") {
-        MindCareStore.saveGoal(user.email, {
+      if (window.MindcareCampusStore && typeof MindcareCampusStore.saveGoal === "function") {
+        MindcareCampusStore.saveGoal(user.email, {
           title: plan.dailyGoal.text,
           category: plan.dailyGoal.category,
           status: "in_progress",
@@ -592,9 +592,9 @@ async function mcRunResultPage() {
           let blob = null;
 
           // If this assessment is stored in the database, fetch official DB-generated report
-          if (record.id && window.MindCareAPI && MindCareAPI.getToken() && !String(record.id).startsWith("a_")) {
+          if (record.id && window.MindcareCampusAPI && MindcareCampusAPI.getToken() && !String(record.id).startsWith("a_")) {
             try {
-              blob = await MindCareAPI.downloadAssessmentReport(record.id);
+              blob = await MindcareCampusAPI.downloadAssessmentReport(record.id);
             } catch (apiErr) {
               console.warn("DB report generation failed, falling back to payload generation:", apiErr);
             }
@@ -613,19 +613,19 @@ async function mcRunResultPage() {
               form_data: formData,
               recommendations: suggestions.map((s) => ({ tag: s.tag, text: s.text })),
               additional_data: {
-                today_mood: window.MindCareStore && MindCareStore.getTodayMood ? MindCareStore.getTodayMood(user.email) : null,
-                streaks: window.MindCareStore && MindCareStore.getStreaks ? MindCareStore.getStreaks(user.email) : null,
-                goals_count: (window.MindCareStore && MindCareStore.getGoals ? MindCareStore.getGoals(user.email) : []).length,
+                today_mood: window.MindcareCampusStore && MindcareCampusStore.getTodayMood ? MindcareCampusStore.getTodayMood(user.email) : null,
+                streaks: window.MindcareCampusStore && MindcareCampusStore.getStreaks ? MindcareCampusStore.getStreaks(user.email) : null,
+                goals_count: (window.MindcareCampusStore && MindcareCampusStore.getGoals ? MindcareCampusStore.getGoals(user.email) : []).length,
               },
             };
-            blob = await MindCareAPI.downloadReportPDF(reportPayload);
+            blob = await MindcareCampusAPI.downloadReportPDF(reportPayload);
           }
 
           // Trigger native browser download
           const blobUrl = window.URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = blobUrl;
-          a.download = `MindCare_Mental_Wellness_Report_${record.id || "assessment"}.pdf`;
+          a.download = `MindcareCampus_Mental_Wellness_Report_${record.id || "assessment"}.pdf`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -658,9 +658,9 @@ async function mcRunResultPage() {
     setupDownloadReport("mc-download-report-btn");
     setupDownloadReport("mc-bottom-download-btn");
 
-    console.log("[MindCare] Result page successfully rendered score:", score100);
+    console.log("[Mindcare Campus] Result page successfully rendered score:", score100);
   } catch (err) {
-    console.error("[MindCare] Unexpected error in mcRunResultPage:", err);
+    console.error("[Mindcare Campus] Unexpected error in mcRunResultPage:", err);
     const content = document.getElementById("mc-result-content");
     if (content) {
       content.innerHTML = `

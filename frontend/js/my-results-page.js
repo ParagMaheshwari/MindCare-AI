@@ -25,23 +25,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   let history = [];
 
   // 1. Fetch from database if user has an active session token
-  if (window.MindCareAPI && MindCareAPI.getToken()) {
+  if (window.MindcareCampusAPI && MindcareCampusAPI.getToken()) {
     try {
-      history = await MindCareAPI.getAssessments();
-      if (history && history.length > 0 && MindCareStore.syncAssessments) {
-        MindCareStore.syncAssessments(user.email, history);
+      history = await MindcareCampusAPI.getAssessments();
+      if (history && history.length > 0 && MindcareCampusStore.syncAssessments) {
+        MindcareCampusStore.syncAssessments(user.email, history);
       }
     } catch (err) {
-      console.warn("[MindCare] Could not load assessment history from API:", err);
+      console.warn("[Mindcare Campus] Could not load assessment history from API:", err);
     }
   }
 
   // 2. Fallback to local store
   if (!history || history.length === 0) {
-    if (window.MindCareResults && typeof MindCareResults.getHistory === "function") {
-      history = MindCareResults.getHistory(user.email);
-    } else if (window.MindCareStore && typeof MindCareStore.getAssessments === "function") {
-      history = MindCareStore.getAssessments(user.email);
+    if (window.MindcareCampusResults && typeof MindcareCampusResults.getHistory === "function") {
+      history = MindcareCampusResults.getHistory(user.email);
+    } else if (window.MindcareCampusStore && typeof MindcareCampusStore.getAssessments === "function") {
+      history = MindcareCampusStore.getAssessments(user.email);
     }
   }
 
@@ -149,8 +149,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       try {
         let blob = null;
-        if (window.MindCareAPI && MindCareAPI.getToken() && !String(assessmentId).startsWith("a_")) {
-          blob = await MindCareAPI.downloadAssessmentReport(assessmentId);
+        if (window.MindcareCampusAPI && MindcareCampusAPI.getToken() && !String(assessmentId).startsWith("a_")) {
+          blob = await MindcareCampusAPI.downloadAssessmentReport(assessmentId);
         } else {
           // Fallback via GET assessment + PDF endpoint
           const record = history.find((h) => String(h.id) === String(assessmentId));
@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 text: r.desc || r.text || ""
               })),
             };
-            blob = await MindCareAPI.downloadReportPDF(reportPayload);
+            blob = await MindcareCampusAPI.downloadReportPDF(reportPayload);
           }
         }
 
@@ -179,7 +179,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           const blobUrl = window.URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = blobUrl;
-          a.download = `MindCare_Mental_Wellness_Report_${assessmentId}.pdf`;
+          a.download = `MindcareCampus_Mental_Wellness_Report_${assessmentId}.pdf`;
           document.body.appendChild(a);
           a.click();
           a.remove();

@@ -1,5 +1,5 @@
 """
-dataframe_shim.py — Lightweight DataFrame compatibility shim for MindCare AI.
+dataframe_shim.py — Lightweight DataFrame compatibility shim for Mindcare Campus.
 
 Guarantees 100% compatibility with scikit-learn's ColumnTransformer and
 Pipeline when operating under Windows Smart App Control or restrictive

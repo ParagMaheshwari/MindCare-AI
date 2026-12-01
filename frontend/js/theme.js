@@ -1,10 +1,10 @@
 /**
- * theme.js — MindCare AI Theme Manager
+ * theme.js — Mindcare Campus Theme Manager
  * Supports 'light' and 'dark' themes with localStorage persistence,
  * system preference detection, and instant multi-element sync.
  */
 
-const MindCareTheme = (() => {
+const MindcareCampusTheme = (() => {
   const STORAGE_KEY = "mindcare_theme";
 
   const ICONS = {

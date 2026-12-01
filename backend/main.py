@@ -1,5 +1,5 @@
 """
-MindCare AI — FastAPI backend
+Mindcare Campus — FastAPI backend
 
 Endpoints:
   POST /predict   -> runs the real trained ML model (Mental_Health_Model.pkl) and
@@ -72,7 +72,7 @@ load_dotenv(dotenv_path=env_path)
 load_dotenv()
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("mindcare-ai")
+logger = logging.getLogger("mindcare_campus")
 
 # ---------------------------------------------------------------------------
 # App setup
@@ -105,7 +105,7 @@ def _get_allowed_origins() -> List[str]:
 allowed_origins = _get_allowed_origins()
 allow_creds = allowed_origins != ["*"]
 
-app = FastAPI(title="MindCare AI API", version="1.0.0")
+app = FastAPI(title="Mindcare Campus API", version="1.0.0")
 app.include_router(counseling.router)
 
 app.add_middleware(
@@ -980,7 +980,7 @@ def get_assessment_report_pdf(
         content=pdf_bytes,
         media_type="application/pdf",
         headers={
-            "Content-Disposition": f'attachment; filename="MindCare_Mental_Wellness_Report_a_{record.id}.pdf"',
+            "Content-Disposition": f'attachment; filename="MindcareCampus_Mental_Wellness_Report_a_{record.id}.pdf"',
             "Access-Control-Expose-Headers": "Content-Disposition",
         },
     )
@@ -1497,7 +1497,7 @@ def export_users_csv(
         content=csv_data,
         media_type="text/csv",
         headers={
-            "Content-Disposition": f'attachment; filename="MindCare_Users_Export_{datetime.utcnow().strftime("%Y%m%d_%H%M%S")}.csv"',
+            "Content-Disposition": f'attachment; filename="MindcareCampus_Users_Export_{datetime.utcnow().strftime("%Y%m%d_%H%M%S")}.csv"',
             "Access-Control-Expose-Headers": "Content-Disposition"
         }
     )
@@ -1551,7 +1551,7 @@ def export_assessments_csv(
         content=csv_data,
         media_type="text/csv",
         headers={
-            "Content-Disposition": f'attachment; filename="MindCare_Assessments_Export_{datetime.utcnow().strftime("%Y%m%d_%H%M%S")}.csv"',
+            "Content-Disposition": f'attachment; filename="MindcareCampus_Assessments_Export_{datetime.utcnow().strftime("%Y%m%d_%H%M%S")}.csv"',
             "Access-Control-Expose-Headers": "Content-Disposition"
         }
     )
@@ -1607,7 +1607,7 @@ def generate_pdf_report(payload: ReportRequest):
             content=pdf_bytes,
             media_type="application/pdf",
             headers={
-                "Content-Disposition": f'attachment; filename="MindCare_Mental_Wellness_Report_{ass_id}.pdf"',
+                "Content-Disposition": f'attachment; filename="MindcareCampus_Mental_Wellness_Report_{ass_id}.pdf"',
                 "Access-Control-Expose-Headers": "Content-Disposition",
             },
         )
@@ -1628,7 +1628,7 @@ import google.generativeai as genai
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 GEMINI_MODEL_NAME = os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest")
 
-SYSTEM_PROMPT = """You are MindCare AI, a compassionate, supportive, and respectful student mental wellness companion.
+SYSTEM_PROMPT = """You are Mindcare Campus, a compassionate, supportive, and respectful student mental wellness companion.
 
 CONVERSATIONAL RULES & INTENT:
 1. GREETINGS & INTENT FIRST:
@@ -2185,5 +2185,5 @@ if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", "8000"))
     host = os.environ.get("HOST", "0.0.0.0")
-    logger.info("Starting MindCare AI API on %s:%s", host, port)
+    logger.info("Starting Mindcare Campus API on %s:%s", host, port)
     uvicorn.run("main:app", host=host, port=port, reload=False)

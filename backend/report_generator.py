@@ -1,6 +1,6 @@
 """
 report_generator.py — Generates professional, multi-page PDF reports
-for MindCare AI assessments using ReportLab.
+for Mindcare Campus assessments using ReportLab.
 """
 
 import io
@@ -48,7 +48,7 @@ class NumberedCanvas(canvas.Canvas):
 
         # Running header on page 2+
         if self._pageNumber > 1:
-            self.drawString(40, 755, "MindCare AI — Mental Wellness Assessment Report")
+            self.drawString(40, 755, "Mindcare Campus — Mental Wellness Assessment Report")
             self.setStrokeColor(colors.HexColor("#D1DCD6"))
             self.setLineWidth(0.6)
             self.line(40, 748, 572, 748)
@@ -58,7 +58,7 @@ class NumberedCanvas(canvas.Canvas):
         self.setLineWidth(0.6)
         self.line(40, 42, 572, 42)
 
-        disclaimer = "MindCare AI is an educational wellness tool. It does not provide clinical or psychiatric diagnosis."
+        disclaimer = "Mindcare Campus is an educational wellness tool. It does not provide clinical or psychiatric diagnosis."
         self.drawString(40, 30, disclaimer)
         page_str = f"Page {self._pageNumber} of {page_count}"
         self.drawRightString(572, 30, page_str)
@@ -225,7 +225,7 @@ def build_pdf_report(
     # -------------------------------------------------------------------------
     header_data = [
         [
-            Paragraph("<b>MindCare AI</b>", ParagraphStyle("Brand", fontName="Helvetica-Bold", fontSize=15, textColor=PRIMARY)),
+            Paragraph("<b>Mindcare Campus</b>", ParagraphStyle("Brand", fontName="Helvetica-Bold", fontSize=15, textColor=PRIMARY)),
             Paragraph(f"Generated: {datetime.now().strftime('%b %d, %Y at %I:%M %p')}", ParagraphStyle("GenDate", fontName="Helvetica", fontSize=8.5, alignment=2, textColor=MUTED_COLOR)),
         ],
         [
@@ -510,7 +510,7 @@ def build_pdf_report(
         if len(extra_rows) > 1:
             story.append(KeepTogether([
                 Paragraph("D. Platform Activity & Wellness Trends", h2_style),
-                Paragraph("Your recent participation and habit tracking records in MindCare AI:", sub_style),
+                Paragraph("Your recent participation and habit tracking records in Mindcare Campus:", sub_style),
                 Spacer(1, 6),
             ]))
             extra_table = Table(extra_rows, colWidths=[240, 292])

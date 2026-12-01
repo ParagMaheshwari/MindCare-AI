@@ -30,7 +30,7 @@ from database import get_db
 from models import Appointment, Assessment, Counselor, CounselorAvailability, User
 from stress_config import classify_stress_level
 
-logger = logging.getLogger("mindcare-counseling")
+logger = logging.getLogger("mindcare_campus-counseling")
 
 DEFAULT_TIMEZONE = os.getenv("CAMPUS_TIMEZONE", "Asia/Kolkata")
 BOOKING_HORIZON_DAYS = 14

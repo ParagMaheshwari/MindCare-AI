@@ -1,10 +1,10 @@
 /**
- * sentiment.js — Client-Side Sentiment Analysis Engine for MindCare AI.
+ * sentiment.js — Client-Side Sentiment Analysis Engine for Mindcare Campus.
  * Runs 100% in-browser with zero latency, zero API calls, and zero external dependencies.
  * Uses a curated valence lexicon with negation handling and intensifiers.
  */
 
-const MindCareSentiment = (() => {
+const MindcareCampusSentiment = (() => {
   // Curated sentiment valence lexicon (-3 to +3)
   const LEXICON = {
     // Highly positive (+3)
@@ -170,9 +170,9 @@ const MindCareSentiment = (() => {
 })();
 
 if (typeof window !== "undefined") {
-  window.MindCareSentiment = MindCareSentiment;
+  window.MindcareCampusSentiment = MindcareCampusSentiment;
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = MindCareSentiment;
+  module.exports = MindcareCampusSentiment;
 }

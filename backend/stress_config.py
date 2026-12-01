@@ -1,5 +1,5 @@
 """
-Centralized stress level thresholds and classification for MindCare AI.
+Centralized stress level thresholds and classification for Mindcare Campus.
 
 Maps self-reported stress levels and ML wellness scores into normalized tiers:
   - LOW

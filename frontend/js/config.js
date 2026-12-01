@@ -1,5 +1,5 @@
 /**
- * MindCare AI - Frontend Production Configuration
+ * Mindcare Campus - Frontend Production Configuration
  *
  * If your FastAPI backend is hosted on a separate domain (e.g. Render, Railway, AWS):
  * Set API_BASE_URL to your backend URL, for example:
@@ -12,7 +12,7 @@
  * For local development:
  * Leave as null (automatically resolves to http://127.0.0.1:8000 on localhost).
  */
-window.MINDCARE_CONFIG = {
+window.MINDCARE_CAMPUS_CONFIG = {
   // Automatically route to local backend on localhost/127.0.0.1, and production Render in deployment
   API_BASE_URL: (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"))
     ? "http://127.0.0.1:8000"

@@ -7,9 +7,9 @@
 const API_BASE_URL = (() => {
   if (typeof window !== "undefined") {
     // 1. Explicit global overrides
-    if (window.__MINDCARE_API_BASE__) return window.__MINDCARE_API_BASE__.replace(/\/+$/, "");
+    if (window.__MINDCARE_CAMPUS_API_BASE__) return window.__MINDCARE_CAMPUS_API_BASE__.replace(/\/+$/, "");
     if (window.API_BASE_URL) return window.API_BASE_URL.replace(/\/+$/, "");
-    if (window.MINDCARE_CONFIG && window.MINDCARE_CONFIG.API_BASE_URL) return window.MINDCARE_CONFIG.API_BASE_URL.replace(/\/+$/, "");
+    if (window.MINDCARE_CAMPUS_CONFIG && window.MINDCARE_CAMPUS_CONFIG.API_BASE_URL) return window.MINDCARE_CAMPUS_CONFIG.API_BASE_URL.replace(/\/+$/, "");
 
     // 2. Runtime browser override (for quick testing/verification in production console)
     try {
@@ -29,7 +29,7 @@ const API_BASE_URL = (() => {
   return "http://127.0.0.1:8000";
 })();
 
-const MindCareAPI = (() => {
+const MindcareCampusAPI = (() => {
   const TOKEN_KEY = "mindcare_token";
 
   function getToken() {
@@ -93,7 +93,7 @@ const MindCareAPI = (() => {
       } else {
         err.friendlyMessage = isLocal
           ? "Unable to connect to the backend server. Please verify FastAPI is running on port 8000."
-          : "Unable to reach the MindCare cloud server. The service might be waking up or experiencing network connectivity issues. Please try again.";
+          : "Unable to reach the Mindcare Campus cloud server. The service might be waking up or experiencing network connectivity issues. Please try again.";
       }
       throw err;
     } finally {
@@ -202,7 +202,7 @@ const MindCareAPI = (() => {
       } else {
         err.friendlyMessage = isLocal
           ? "Unable to connect to the backend server. Please verify FastAPI is running on port 8000."
-          : "Unable to reach the MindCare cloud server. The service might be waking up or experiencing network connectivity issues. Please try again.";
+          : "Unable to reach the Mindcare Campus cloud server. The service might be waking up or experiencing network connectivity issues. Please try again.";
       }
       throw err;
     } finally {
@@ -540,11 +540,11 @@ const MindCareAPI = (() => {
 
         if (response.status === 429) {
           const err = new Error("rate_limited");
-          err.friendlyMessage = "MindCare AI is receiving high traffic right now. Please wait a moment and try again.";
+          err.friendlyMessage = "Mindcare Campus is receiving high traffic right now. Please wait a moment and try again.";
           throw err;
         }
         const err = new Error(`server_error_${response.status}`);
-        err.friendlyMessage = "MindCare AI is temporarily unavailable. Please try again in a moment.";
+        err.friendlyMessage = "Mindcare Campus is temporarily unavailable. Please try again in a moment.";
         throw err;
       }
 
@@ -608,7 +608,7 @@ const MindCareAPI = (() => {
         const err = new Error("timeout_error");
         err.friendlyMessage = isLocal
           ? "Request timed out waiting for local backend (http://127.0.0.1:8000)."
-          : "MindCare AI is taking longer than expected. Please try again.";
+          : "Mindcare Campus is taking longer than expected. Please try again.";
         if (onError) onError(err);
         throw err;
       }
@@ -637,7 +637,7 @@ const MindCareAPI = (() => {
       const err = new Error("network_error");
       err.friendlyMessage = isLocal
         ? "Unable to connect to the backend server. Please verify FastAPI is running on port 8000."
-        : "MindCare AI is temporarily unreachable. The cloud service may still be waking up. Please try again.";
+        : "Mindcare Campus is temporarily unreachable. The cloud service may still be waking up. Please try again.";
       if (onError) onError(err);
       throw err;
     }

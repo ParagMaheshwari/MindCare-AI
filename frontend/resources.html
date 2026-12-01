@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Wellness Resources & Crisis Support — MindCare AI</title>
+<title>Wellness Resources & Crisis Support — Mindcare Campus</title>
 <link rel="stylesheet" href="css/style.css?v=3.0" />
 <script>
   (function() {
@@ -569,11 +569,11 @@
     // Detect user country from latest assessment or profile
     let defaultCountry = "usa";
     try {
-      const latest = (typeof MindCareStore !== "undefined" && MindCareStore.getLatestAssessment) 
-        ? MindCareStore.getLatestAssessment() 
+      const latest = (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getLatestAssessment) 
+        ? MindcareCampusStore.getLatestAssessment() 
         : null;
-      const user = (typeof MindCareAuth !== "undefined" && MindCareAuth.getCurrentUser)
-        ? MindCareAuth.getCurrentUser()
+      const user = (typeof MindcareCampusAuth !== "undefined" && MindcareCampusAuth.getCurrentUser)
+        ? MindcareCampusAuth.getCurrentUser()
         : null;
       
       const detected = (latest && latest.country) || (user && user.country) || "";

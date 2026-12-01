@@ -17,8 +17,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let displayName = "";
     if (user.name && user.name.trim()) {
       displayName = user.name.trim().split(" ")[0];
-    } else if (typeof MindCareStore !== "undefined" && MindCareStore.getProfile) {
-      const prof = MindCareStore.getProfile(user.email);
+    } else if (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getProfile) {
+      const prof = MindcareCampusStore.getProfile(user.email);
       if (prof && prof.name && prof.name.trim()) {
         displayName = prof.name.trim().split(" ")[0];
       }
@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       renderFn();
     } catch (err) {
-      console.error(`[MindCare Dashboard] Error rendering ${name}:`, err);
+      console.error(`[Mindcare Campus Dashboard] Error rendering ${name}:`, err);
       if (elementId) {
         const el = document.getElementById(elementId);
         if (el) {
@@ -57,28 +57,28 @@ document.addEventListener("DOMContentLoaded", () => {
   // Synchronous Immediate Render + Background API Sync
   // ---------------------------------------------------------------------------
   let localHistory = [];
-  if (typeof MindCareStore !== "undefined" && MindCareStore.getAssessments) {
-    localHistory = MindCareStore.getAssessments(user.email) || [];
+  if (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getAssessments) {
+    localHistory = MindcareCampusStore.getAssessments(user.email) || [];
   }
 
   function renderAssessmentSections(hist) {
     const latest = hist && hist.length > 0 ? hist[0] : null;
     const previous = hist && hist.length > 1 ? hist[1] : null;
 
-    if (latest && typeof MindCareResults !== "undefined" && MindCareResults.setActiveResult) {
-      MindCareResults.setActiveResult(latest);
+    if (latest && typeof MindcareCampusResults !== "undefined" && MindcareCampusResults.setActiveResult) {
+      MindcareCampusResults.setActiveResult(latest);
     }
 
     safeRender("Score Hero", "mc-score-section", () => renderScoreHero(latest, previous));
     safeRender("Counselor Stress Banner", "mc-stress-counselor-banner", () => {
       const bannerEl = document.getElementById("mc-stress-counselor-banner");
       if (!bannerEl) return;
-      if (!latest || typeof MindCareStress === "undefined") {
+      if (!latest || typeof MindcareCampusStress === "undefined") {
         bannerEl.innerHTML = "";
         return;
       }
-      const tier = MindCareStress.classifyFromAssessment(latest);
-      bannerEl.innerHTML = MindCareStress.renderStressPromptHTML(tier, {
+      const tier = MindcareCampusStress.classifyFromAssessment(latest);
+      bannerEl.innerHTML = MindcareCampusStress.renderStressPromptHTML(tier, {
         bookingUrl: `counseling.html?stress=${encodeURIComponent(tier)}`
       });
     });
@@ -94,18 +94,18 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAssessmentSections(localHistory);
 
   // Step 2: Non-blocking asynchronous sync from backend MySQL API
-  if (window.MindCareAPI && typeof MindCareAPI.getToken === "function" && MindCareAPI.getToken()) {
-    MindCareAPI.getAssessments()
+  if (window.MindcareCampusAPI && typeof MindcareCampusAPI.getToken === "function" && MindcareCampusAPI.getToken()) {
+    MindcareCampusAPI.getAssessments()
       .then((remoteHistory) => {
         if (remoteHistory && Array.isArray(remoteHistory)) {
-          if (typeof MindCareStore !== "undefined" && MindCareStore.syncAssessments) {
-            MindCareStore.syncAssessments(user.email, remoteHistory);
+          if (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.syncAssessments) {
+            MindcareCampusStore.syncAssessments(user.email, remoteHistory);
           }
           renderAssessmentSections(remoteHistory);
         }
       })
       .catch((e) => {
-        console.warn("[MindCare] Failed to load assessments from API, continuing with local store:", e);
+        console.warn("[Mindcare Campus] Failed to load assessments from API, continuing with local store:", e);
       });
   }
 
@@ -113,8 +113,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Streaks Row
   // ---------------------------------------------------------------------------
   function renderStreaks() {
-    const streaks = (typeof MindCareStore !== "undefined" && MindCareStore.getStreaks)
-      ? MindCareStore.getStreaks(user.email)
+    const streaks = (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getStreaks)
+      ? MindcareCampusStore.getStreaks(user.email)
       : { moodStreak: 0, journalStreak: 0, goalStreak: 0 };
     const container = document.getElementById("mc-dash-streaks");
     if (!container) return;
@@ -180,8 +180,8 @@ document.addEventListener("DOMContentLoaded", () => {
       deltaBadge = `<span class="badge ${deltaClass}" style="margin-left:10px;">${sign}${diff.toFixed(2)} vs last assessment</span>`;
     }
 
-    const assessDate = (!isDemo && typeof MindCareResults !== "undefined" && MindCareResults.formatDate)
-      ? MindCareResults.formatDate(current.date)
+    const assessDate = (!isDemo && typeof MindcareCampusResults !== "undefined" && MindcareCampusResults.formatDate)
+      ? MindcareCampusResults.formatDate(current.date)
       : (current && current.date ? current.date.slice(0, 10) : "Today (Sample Demo)");
 
     scoreSection.innerHTML = `
@@ -272,20 +272,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const forecastEl = document.getElementById("mc-forecast-section");
     if (!forecastEl) return;
 
-    if (typeof MindCareForecast === "undefined" || !MindCareForecast.generateForecast) {
+    if (typeof MindcareCampusForecast === "undefined" || !MindcareCampusForecast.generateForecast) {
       forecastEl.style.display = "none";
       return;
     }
 
-    const moods = (typeof MindCareStore !== "undefined" && MindCareStore.getMoodHistory) ? MindCareStore.getMoodHistory(currentUser.email) : [];
-    const journals = (typeof MindCareStore !== "undefined" && MindCareStore.getJournalEntries) ? MindCareStore.getJournalEntries(currentUser.email) : [];
-    const assessments = assessHist || ((typeof MindCareStore !== "undefined" && MindCareStore.getAssessments) ? MindCareStore.getAssessments(currentUser.email) : []);
+    const moods = (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getMoodHistory) ? MindcareCampusStore.getMoodHistory(currentUser.email) : [];
+    const journals = (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getJournalEntries) ? MindcareCampusStore.getJournalEntries(currentUser.email) : [];
+    const assessments = assessHist || ((typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getAssessments) ? MindcareCampusStore.getAssessments(currentUser.email) : []);
 
     let forecast = null;
     try {
-      forecast = MindCareForecast.generateForecast({ moods, journals, assessments });
+      forecast = MindcareCampusForecast.generateForecast({ moods, journals, assessments });
     } catch (err) {
-      console.warn("[MindCare Forecast Engine] Evaluation error:", err);
+      console.warn("[Mindcare Campus Forecast Engine] Evaluation error:", err);
     }
 
     // Helper for rendering the Progressive Baseline Onboarding state
@@ -298,7 +298,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div style="font-size:2.2rem; margin-bottom:10px;">🌱</div>
           <h3 style="font-size:1.2rem; margin:0 0 6px;">Building Your Predictive Baseline</h3>
           <p style="font-size:0.88rem; color:var(--ink-soft); max-width:480px; margin:0 auto 16px;">
-            MindCare AI uses your historical check-in patterns to forecast wellness trends 3–5 days ahead. 
+            Mindcare Campus uses your historical check-in patterns to forecast wellness trends 3–5 days ahead. 
             Log <strong>${unlockIn} more daily check-in${unlockIn === 1 ? "" : "s"}</strong> to unlock early-warning insights.
           </p>
           <div class="forecast-progress-track">
@@ -566,8 +566,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const scoreVal = Number(p.score || 0);
       const x = padding.left + idx * xStep;
       const y = padding.top + innerH - (scoreVal / maxScore) * innerH;
-      const fmtDate = (typeof MindCareResults !== "undefined" && MindCareResults.formatDate)
-        ? MindCareResults.formatDate(p.date)
+      const fmtDate = (typeof MindcareCampusResults !== "undefined" && MindcareCampusResults.formatDate)
+        ? MindcareCampusResults.formatDate(p.date)
         : (p.date ? p.date.slice(0, 10) : "");
       return { x, y, score: scoreVal, date: fmtDate };
     });
@@ -635,8 +635,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const moodEl = document.getElementById("mc-dash-mood");
     if (!moodEl) return;
 
-    const todayMood = (typeof MindCareStore !== "undefined" && MindCareStore.getTodayMood)
-      ? MindCareStore.getTodayMood(user.email)
+    const todayMood = (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getTodayMood)
+      ? MindcareCampusStore.getTodayMood(user.email)
       : null;
 
     moodEl.innerHTML = `
@@ -680,8 +680,8 @@ document.addEventListener("DOMContentLoaded", () => {
     moodEl.querySelectorAll(".dash-quick-mood").forEach((btn) => {
       btn.addEventListener("click", () => {
         const moodVal = Number(btn.dataset.mood);
-        if (typeof MindCareStore !== "undefined" && MindCareStore.saveMood) {
-          MindCareStore.saveMood(user.email, { mood: moodVal });
+        if (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.saveMood) {
+          MindcareCampusStore.saveMood(user.email, { mood: moodVal });
         }
         renderStreaks();
         renderMoodWidget();
@@ -696,11 +696,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const goalsEl = document.getElementById("mc-dash-goals");
     if (!goalsEl) return;
 
-    const goals = (typeof MindCareStore !== "undefined" && MindCareStore.getGoals)
-      ? MindCareStore.getGoals(user.email)
+    const goals = (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getGoals)
+      ? MindcareCampusStore.getGoals(user.email)
       : [];
-    const rate = (typeof MindCareStore !== "undefined" && MindCareStore.getGoalCompletionRate)
-      ? MindCareStore.getGoalCompletionRate(user.email)
+    const rate = (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getGoalCompletionRate)
+      ? MindcareCampusStore.getGoalCompletionRate(user.email)
       : 0;
 
     if (!goals || goals.length === 0) {
@@ -751,9 +751,9 @@ document.addEventListener("DOMContentLoaded", () => {
       box.addEventListener("click", () => {
         const goalId = box.dataset.id;
         const currentGoal = goals.find((g) => g.id === goalId);
-        if (currentGoal && typeof MindCareStore !== "undefined" && MindCareStore.updateGoalStatus) {
+        if (currentGoal && typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.updateGoalStatus) {
           const nextStatus = currentGoal.status === "completed" ? "in_progress" : "completed";
-          MindCareStore.updateGoalStatus(user.email, goalId, nextStatus);
+          MindcareCampusStore.updateGoalStatus(user.email, goalId, nextStatus);
           renderStreaks();
           renderGoalsWidget();
         }

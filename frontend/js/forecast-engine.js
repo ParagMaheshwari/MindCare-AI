@@ -96,8 +96,8 @@ class ForecastEngine {
       const dateKey = j.dateStr || (j.date ? j.date.slice(0, 10) : null);
       if (dateKey && j.content) {
         let sentScore = 60; // neutral default (3.0 * 20)
-        if (typeof MindCareSentiment !== "undefined" && MindCareSentiment.analyze) {
-          const sent = MindCareSentiment.analyze(j.content);
+        if (typeof MindcareCampusSentiment !== "undefined" && MindcareCampusSentiment.analyze) {
+          const sent = MindcareCampusSentiment.analyze(j.content);
           sentScore = sent.normalizedScore * 20;
         }
         journalMap.set(dateKey, {
@@ -702,7 +702,7 @@ class ForecastEngine {
 if (typeof window !== "undefined") {
   window.ForecastEngine = ForecastEngine;
   window.FORECAST_CONFIG = FORECAST_CONFIG;
-  window.MindCareForecast = new ForecastEngine();
+  window.MindcareCampusForecast = new ForecastEngine();
 }
 
 if (typeof module !== "undefined" && module.exports) {

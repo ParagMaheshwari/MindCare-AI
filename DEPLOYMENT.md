@@ -1,6 +1,6 @@
-# MindCare AI — Production Deployment Guide
+# Mindcare Campus — Production Deployment Guide
 
-This guide provides step-by-step instructions to deploy the MindCare AI platform to production environments (such as Render, Railway, AWS, DigitalOcean, Heroku, Vercel, Netlify, or Docker).
+This guide provides step-by-step instructions to deploy the Mindcare Campus platform to production environments (such as Render, Railway, AWS, DigitalOcean, Heroku, Vercel, Netlify, or Docker).
 
 ---
 
@@ -63,7 +63,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USERNAME=your_gmail_address@gmail.com
 SMTP_PASSWORD=your_16_digit_google_app_password
-MAIL_FROM=MindCare AI <your_gmail_address@gmail.com>
+MAIL_FROM=Mindcare Campus <your_gmail_address@gmail.com>
 SMTP_USE_TLS=true
 SMTP_USE_SSL=false
 
@@ -125,7 +125,7 @@ The frontend consists of static assets located in the `frontend/` directory.
 ### Step A: Configure Backend API Endpoint
 Edit `frontend/js/config.js` (or inject it during your CI/CD build):
 ```javascript
-window.MINDCARE_CONFIG = {
+window.MINDCARE_CAMPUS_CONFIG = {
   // If your backend is hosted on a separate domain:
   API_BASE_URL: "https://your-mindcare-backend.onrender.com"
   

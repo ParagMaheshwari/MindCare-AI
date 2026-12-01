@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch {}
 
     // 2. If no draft or incomplete, retrieve last entered assessment input / profile
-    const lastSaved = MindCareStore.getLastAssessmentInput ? MindCareStore.getLastAssessmentInput(user.email) : null;
+    const lastSaved = MindcareCampusStore.getLastAssessmentInput ? MindcareCampusStore.getLastAssessmentInput(user.email) : null;
     if (!savedData && lastSaved) {
       savedData = lastSaved;
     } else if (savedData && lastSaved) {
@@ -118,8 +118,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (confirm("Reset the form to blank values?")) {
         form.reset();
         localStorage.removeItem(DRAFT_KEY);
-        if (MindCareStore.clearLastAssessmentInput) {
-          MindCareStore.clearLastAssessmentInput(user.email);
+        if (MindcareCampusStore.clearLastAssessmentInput) {
+          MindcareCampusStore.clearLastAssessmentInput(user.email);
         }
         updateRangeOutputs();
         clearFormBtn.style.display = "none";
@@ -141,8 +141,8 @@ document.addEventListener("DOMContentLoaded", () => {
   form.addEventListener("input", () => {
     const formData = Object.fromEntries(new FormData(form).entries());
     localStorage.setItem(DRAFT_KEY, JSON.stringify(formData));
-    if (MindCareStore.saveLastAssessmentInput) {
-      MindCareStore.saveLastAssessmentInput(user.email, formData);
+    if (MindcareCampusStore.saveLastAssessmentInput) {
+      MindcareCampusStore.saveLastAssessmentInput(user.email, formData);
     }
     if (draftNotice) {
       draftNotice.textContent = "Saved";
@@ -225,9 +225,9 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       let dbRecord = null;
       // Persist to database if authenticated session exists
-      if (typeof MindCareAPI !== "undefined" && MindCareAPI.createAssessment && MindCareAPI.getToken()) {
+      if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.createAssessment && MindcareCampusAPI.getToken()) {
         try {
-          dbRecord = await MindCareAPI.createAssessment(formData);
+          dbRecord = await MindcareCampusAPI.createAssessment(formData);
         } catch (dbErr) {
           console.warn("DB assessment submission error, falling back to direct predict:", dbErr);
         }
@@ -241,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
         score_100 = dbRecord.score_100;
         recordId = dbRecord.id;
       } else {
-        const result = await MindCareAPI.predict(formData);
+        const result = await MindcareCampusAPI.predict(formData);
         score = result.predicted_mental_health_score;
         prediction = result.prediction;
         category = result.category;
@@ -253,8 +253,8 @@ document.addEventListener("DOMContentLoaded", () => {
       // Clear draft upon successful completion
       localStorage.removeItem(DRAFT_KEY);
 
-      // Save/cache record in MindCareStore
-      const record = MindCareStore.saveAssessment(
+      // Save/cache record in MindcareCampusStore
+      const record = MindcareCampusStore.saveAssessment(
         user.email,
         formData,
         score,
@@ -267,8 +267,8 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       // Explicitly set active result for smooth handoff
-      if (typeof MindCareResults !== "undefined" && MindCareResults.setActiveResult) {
-        MindCareResults.setActiveResult(record);
+      if (typeof MindcareCampusResults !== "undefined" && MindcareCampusResults.setActiveResult) {
+        MindcareCampusResults.setActiveResult(record);
       }
 
       window.location.href = `result.html?id=${encodeURIComponent(record.id)}`;

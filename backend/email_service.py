@@ -1,5 +1,5 @@
 """
-email_service.py — Robust Transactional Email Service for MindCare AI
+email_service.py — Robust Transactional Email Service for Mindcare Campus
 
 Supports:
   1. Standard / Gmail SMTP (SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, MAIL_FROM)
@@ -24,7 +24,7 @@ from dotenv import load_dotenv
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"))
 load_dotenv()
 
-logger = logging.getLogger("mindcare-email")
+logger = logging.getLogger("mindcare_campus-email")
 
 # In-memory email sink for testing / local verification
 SENT_EMAILS_LOG = []
@@ -71,11 +71,11 @@ def get_email_config() -> Dict[str, Any]:
         if "<" in raw_from and ">" in raw_from:
             mail_from = raw_from
         else:
-            mail_from = f"MindCare AI <{raw_from}>"
+            mail_from = f"Mindcare Campus <{raw_from}>"
     elif smtp_user:
-        mail_from = f"MindCare AI <{smtp_user}>"
+        mail_from = f"Mindcare Campus <{smtp_user}>"
     else:
-        mail_from = "MindCare AI <no-reply@mindcare.ai>"
+        mail_from = "Mindcare Campus <no-reply@mindcare.ai>"
 
     frontend_url = os.getenv("FRONTEND_URL", "http://127.0.0.1:5500").strip().rstrip("/")
 
@@ -109,7 +109,7 @@ def log_email_config_status() -> None:
     frontend_url_set = bool(cfg["frontend_url"])
 
     logger.info("==================================================")
-    logger.info("MindCare AI — Email Service Configuration Status:")
+    logger.info("Mindcare Campus — Email Service Configuration Status:")
     logger.info("  SMTP_HOST configured:     %s (%s)", smtp_host_set, cfg["smtp_host"] or "not set")
     logger.info("  SMTP_PORT configured:     %s (%s)", smtp_port_set, cfg["smtp_port"])
     logger.info("  SMTP_USERNAME configured: %s", smtp_user_set)
@@ -133,12 +133,12 @@ def build_reset_email_content(reset_url: str) -> Tuple[str, str]:
     Subject: Reset Your Password
     """
     plain_text = (
-        "You requested a password reset for your MindCare AI account.\n\n"
+        "You requested a password reset for your Mindcare Campus account.\n\n"
         "Click the link below to create a new password:\n"
         f"{reset_url}\n\n"
         "⏱ This link expires after 30 minutes.\n\n"
         "If you did not request this, you can safely ignore this email. Your password will remain unchanged.\n\n"
-        "— MindCare AI Team\n"
+        "— Mindcare Campus Team\n"
     )
 
     html_content = f"""<!DOCTYPE html>
@@ -146,7 +146,7 @@ def build_reset_email_content(reset_url: str) -> Tuple[str, str]:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reset Your Password — MindCare AI</title>
+  <title>Reset Your Password — Mindcare Campus</title>
 </head>
 <body style="margin:0; padding:0; background-color:#0B111E; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#E2E8F0;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0B111E; padding:40px 16px;">
@@ -157,7 +157,7 @@ def build_reset_email_content(reset_url: str) -> Tuple[str, str]:
           <tr>
             <td align="center" style="padding-bottom:24px;">
               <div style="display:inline-block; width:44px; height:44px; line-height:44px; text-align:center; background:rgba(52,211,153,0.12); border-radius:12px; font-size:20px; color:#34D399; margin-bottom:12px;">🌱</div>
-              <h1 style="margin:0; font-size:22px; font-weight:700; color:#FFFFFF; letter-spacing:-0.02em;">MindCare AI</h1>
+              <h1 style="margin:0; font-size:22px; font-weight:700; color:#FFFFFF; letter-spacing:-0.02em;">Mindcare Campus</h1>
               <p style="margin:4px 0 0; font-size:13px; color:#94A3B8;">Student Mental Health & Emotional Well-Being</p>
             </td>
           </tr>
@@ -167,7 +167,7 @@ def build_reset_email_content(reset_url: str) -> Tuple[str, str]:
             <td style="border-top:1px solid rgba(255,255,255,0.08); padding-top:24px;">
               <h2 style="margin:0 0 14px; font-size:18px; font-weight:600; color:#F8FAFC;">Reset Your Password</h2>
               <p style="margin:0 0 14px; font-size:15px; line-height:1.6; color:#CBD5E1;">
-                We received a request to reset the password for your MindCare AI account.
+                We received a request to reset the password for your Mindcare Campus account.
               </p>
               <p style="margin:0 0 26px; font-size:15px; line-height:1.6; color:#CBD5E1;">
                 Click the button below to choose a new password:
@@ -215,7 +215,7 @@ def build_reset_email_content(reset_url: str) -> Tuple[str, str]:
           <tr>
             <td align="center" style="padding-top:26px;">
               <p style="margin:0; font-size:12px; color:#64748B;">
-                MindCare AI Sanctuary &bull; Confidential &bull; Encrypted
+                Mindcare Campus Sanctuary &bull; Confidential &bull; Encrypted
               </p>
             </td>
           </tr>
@@ -310,7 +310,7 @@ def _send_via_resend(api_key: str, from_email: str, to_email: str, subject: str,
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
-        "User-Agent": "MindCare-AI/1.0",
+        "User-Agent": "Mindcare-Campus/1.0",
     }
     payload = {
         "from": from_email,
@@ -355,10 +355,10 @@ def _send_via_brevo(api_key: str, from_email: str, to_email: str, subject: str, 
     headers = {
         "api-key": api_key,
         "Content-Type": "application/json",
-        "User-Agent": "MindCare-AI/1.0",
+        "User-Agent": "Mindcare-Campus/1.0",
     }
     payload = {
-        "sender": {"email": from_email.split("<")[-1].rstrip(">").strip(), "name": "MindCare AI"},
+        "sender": {"email": from_email.split("<")[-1].rstrip(">").strip(), "name": "Mindcare Campus"},
         "to": [{"email": to_email}],
         "subject": subject,
         "htmlContent": html,
@@ -388,12 +388,12 @@ def _send_via_sendgrid(api_key: str, from_email: str, to_email: str, subject: st
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
-        "User-Agent": "MindCare-AI/1.0",
+        "User-Agent": "Mindcare-Campus/1.0",
     }
     sender_email = from_email.split("<")[-1].rstrip(">").strip()
     payload = {
         "personalizations": [{"to": [{"email": to_email}]}],
-        "from": {"email": sender_email, "name": "MindCare AI"},
+        "from": {"email": sender_email, "name": "Mindcare Campus"},
         "subject": subject,
         "content": [
             {"type": "text/plain", "value": text},
@@ -526,19 +526,19 @@ def send_test_email(to_email: str) -> Dict[str, Any]:
     Used by the POST /test-email development endpoint.
     """
     cfg = get_email_config()
-    subject = "MindCare AI — SMTP Configuration Test"
+    subject = "Mindcare Campus — SMTP Configuration Test"
     provider_hint = f"SMTP ({cfg['smtp_host']}:{cfg['smtp_port']})" if cfg["smtp_host"] else "API Provider"
 
     plain_text = (
         "Hello,\n\n"
-        f"This is a test email sent from MindCare AI to verify your email delivery configuration ({provider_hint}).\n\n"
+        f"This is a test email sent from Mindcare Campus to verify your email delivery configuration ({provider_hint}).\n\n"
         "If you received this message, your email service and SMTP settings are operational.\n\n"
-        "— MindCare AI System\n"
+        "— Mindcare Campus System\n"
     )
 
     html_content = f"""<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>MindCare AI — SMTP Test</title></head>
+<head><meta charset="utf-8"><title>Mindcare Campus — SMTP Test</title></head>
 <body style="margin:0; padding:30px 16px; background-color:#0B111E; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color:#E2E8F0;">
   <div style="max-width:500px; margin:0 auto; background-color:#131E30; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:28px 24px; text-align:center;">
     <div style="font-size:32px; margin-bottom:12px;">🌱</div>

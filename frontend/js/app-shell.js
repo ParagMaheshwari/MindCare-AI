@@ -1,6 +1,6 @@
 /**
  * app-shell.js — injects the sidebar / topbar / mobile bottom nav into every
- * authenticated page, and enforces login via MindCareAuth.requireAuth().
+ * authenticated page, and enforces login via MindcareCampusAuth.requireAuth().
  *
  * Usage: set <body data-page="dashboard"> (or assessment / results / wellness
  * / profile) and include a <div id="app-shell-mount"></div> as the only
@@ -67,7 +67,7 @@ function mcShowLogoutConfirm() {
         <div class="icon-badge">${MC_ICONS.logout}</div>
         <h3 id="mc-logout-title">Confirm Logout</h3>
       </div>
-      <p>Are you sure you want to log out of your MindCare AI account?</p>
+      <p>Are you sure you want to log out of your Mindcare Campus account?</p>
       <div class="mc-modal-actions">
         <button type="button" class="btn btn-secondary btn-sm" id="mc-modal-cancel">Cancel</button>
         <button type="button" class="btn btn-danger btn-sm" id="mc-modal-confirm">Log Out</button>
@@ -87,12 +87,12 @@ function mcShowLogoutConfirm() {
     if (e.target === backdrop) close();
   });
   backdrop.querySelector("#mc-modal-confirm").addEventListener("click", () => {
-    MindCareAuth.logoutUser();
+    MindcareCampusAuth.logoutUser();
   });
 }
 
 function mcInitAppShell() {
-  const user = MindCareAuth.requireAuth();
+  const user = MindcareCampusAuth.requireAuth();
   if (!user) return null;
 
   const body = document.body;
@@ -117,7 +117,7 @@ function mcInitAppShell() {
     <div class="app-shell">
       <aside class="sidebar">
         <a href="index.html" class="brand">
-          <span class="mark">${mcBrandMarkSVG()}</span> MindCare AI
+          <span class="mark">${mcBrandMarkSVG()}</span> Mindcare Campus
         </a>
         <ul class="nav-list">
           ${effectiveNav.map((item) => {
@@ -133,7 +133,7 @@ function mcInitAppShell() {
         </ul>
         <div class="sidebar-footer">
           <div class="user-chip">
-            <div class="user-avatar">${MindCareAuth.initials(user.name)}</div>
+            <div class="user-avatar">${MindcareCampusAuth.initials(user.name)}</div>
             <div class="user-info">
               <div class="name" title="${mcEscape(user.name)}">${mcEscape(user.name)}</div>
               <div class="email" title="${mcEscape(user.email)}">${mcEscape(user.email)}</div>
@@ -141,7 +141,7 @@ function mcInitAppShell() {
           </div>
           <div class="sidebar-actions-row">
             <button type="button" class="sidebar-action-btn theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
-              ${typeof MindCareTheme !== "undefined" && MindCareTheme.get() === "dark" ? MindCareTheme.ICONS.sun : (typeof MindCareTheme !== "undefined" ? MindCareTheme.ICONS.moon : "")}
+              ${typeof MindcareCampusTheme !== "undefined" && MindcareCampusTheme.get() === "dark" ? MindcareCampusTheme.ICONS.sun : (typeof MindcareCampusTheme !== "undefined" ? MindcareCampusTheme.ICONS.moon : "")}
               <span>Theme</span>
             </button>
             <button type="button" class="sidebar-action-btn logout-btn" id="mc-logout-desktop" title="Log Out">
@@ -155,10 +155,10 @@ function mcInitAppShell() {
       <div class="main-area">
         <header class="topbar">
           <a href="index.html" class="brand" style="font-size:1.05rem;">
-            <span class="mark" style="width:28px;height:28px;">${mcBrandMarkSVG(16)}</span> MindCare AI
+            <span class="mark" style="width:28px;height:28px;">${mcBrandMarkSVG(16)}</span> Mindcare Campus
           </a>
           <div class="topbar-actions">
-            <button type="button" class="logout-btn-compact" id="mc-logout-topbar" style="width:auto; margin:0; padding:6px 12px; display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600;" title="Logout" aria-label="Logout of MindCare AI">
+            <button type="button" class="logout-btn-compact" id="mc-logout-topbar" style="width:auto; margin:0; padding:6px 12px; display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600;" title="Logout" aria-label="Logout of Mindcare Campus">
               ${MC_ICONS.logout}
               <span>Log Out</span>
             </button>
@@ -188,7 +188,7 @@ function mcInitAppShell() {
         ${MC_ICONS.user}<span>Profile</span>
       </a>
       <button type="button" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme" style="border:none;background:none;color:var(--ink-faint);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:0.65rem;font-weight:700;padding:4px 8px;cursor:pointer;width:auto;height:auto;">
-        ${typeof MindCareTheme !== "undefined" && MindCareTheme.get() === "dark" ? MindCareTheme.ICONS.sun : (typeof MindCareTheme !== "undefined" ? MindCareTheme.ICONS.moon : "")}
+        ${typeof MindcareCampusTheme !== "undefined" && MindcareCampusTheme.get() === "dark" ? MindcareCampusTheme.ICONS.sun : (typeof MindcareCampusTheme !== "undefined" ? MindcareCampusTheme.ICONS.moon : "")}
         <span>Theme</span>
       </button>
     </nav>
@@ -212,11 +212,11 @@ function mcInitAppShell() {
   const logoutMobile = document.getElementById("mc-mobile-logout");
   if (logoutMobile) logoutMobile.addEventListener("click", mcShowLogoutConfirm);
 
-  // Wire up chat action triggers to centralized MindCareChat
+  // Wire up chat action triggers to centralized MindcareCampusChat
   const openChat = (e) => {
     if (e) e.preventDefault();
-    if (typeof MindCareChat !== "undefined") {
-      MindCareChat.open();
+    if (typeof MindcareCampusChat !== "undefined") {
+      MindcareCampusChat.open();
     } else {
       const fab = document.getElementById("mc-chat-fab");
       fab?.click();
@@ -228,8 +228,8 @@ function mcInitAppShell() {
   });
 
   mcRenderDataIcons();
-  if (typeof MindCareTheme !== "undefined") {
-    MindCareTheme.updateButtons();
+  if (typeof MindcareCampusTheme !== "undefined") {
+    MindcareCampusTheme.updateButtons();
   }
 
   return user;

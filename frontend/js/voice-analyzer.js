@@ -1,5 +1,5 @@
 /**
- * voice-analyzer.js — Real-Time Vocal Acoustic Signal Extraction for MindCare AI.
+ * voice-analyzer.js — Real-Time Vocal Acoustic Signal Extraction for Mindcare Campus.
  *
  * Uses the native Web Audio API (AudioContext & AnalyserNode) to analyze raw audio
  * signals in-memory without saving or transmitting raw recordings.

@@ -1,6 +1,6 @@
 /**
- * chatbot.js — MindCare AI Assistant (Single Source of Truth)
- * Centralized singleton module: MindCareChat
+ * chatbot.js — Mindcare Campus Assistant (Single Source of Truth)
+ * Centralized singleton module: MindcareCampusChat
  * - Complete professional UI/UX redesign: clean, calm, modern, accessible.
  * - Multi-turn conversational history with backend /chat API.
  * - Integrated, auto-resizing composer (no search-box look, no nested borders).
@@ -123,7 +123,7 @@ function mcFormatTime(isoString) {
 
 function mcBuildChatContext(user) {
   if (!user || !user.email) return null;
-  const latest = typeof MindCareResults !== "undefined" && MindCareResults.getLatest ? MindCareResults.getLatest(user.email) : null;
+  const latest = typeof MindcareCampusResults !== "undefined" && MindcareCampusResults.getLatest ? MindcareCampusResults.getLatest(user.email) : null;
   if (!latest) return null;
   const fd = latest.formData || {};
   return {
@@ -138,7 +138,7 @@ function mcBuildChatContext(user) {
   };
 }
 
-const MindCareChat = (() => {
+const MindcareCampusChat = (() => {
   let isMounted = false;
   let currentUser = null;
   let fab = null;
@@ -594,7 +594,7 @@ const MindCareChat = (() => {
           </svg>
         </div>
       `;
-      voiceTranscriptPreview.textContent = "MindCare AI is thinking...";
+      voiceTranscriptPreview.textContent = "Mindcare Campus is thinking...";
       voiceCardActions.innerHTML = `
         <button type="button" class="btn btn-ghost btn-sm" id="mc-voice-cancel-btn">Cancel</button>
       `;
@@ -645,7 +645,7 @@ const MindCareChat = (() => {
           </svg>
         </div>
       `;
-      voiceTranscriptPreview.textContent = message || "Tap to speak with MindCare AI";
+      voiceTranscriptPreview.textContent = message || "Tap to speak with Mindcare Campus";
       voiceCardActions.innerHTML = `
         <button type="button" class="btn btn-ghost btn-sm" id="mc-voice-close-btn">Close</button>
         <button type="button" class="btn btn-primary btn-sm" id="mc-voice-start-btn">Start Speaking</button>
@@ -746,15 +746,15 @@ const MindCareChat = (() => {
       const welcomeWrap = document.createElement("div");
       welcomeWrap.className = "chat-msg-row bot";
       const userName = (currentUser?.name || "").split(" ")[0] || "there";
-      const welcomeText = `Hi ${userName}! 👋 I'm your MindCare AI wellness companion. I can help with study stress, relaxation routines, sleep habits, and digital wellbeing.`;
+      const welcomeText = `Hi ${userName}! 👋 I'm your Mindcare Campus wellness companion. I can help with study stress, relaxation routines, sleep habits, and digital wellbeing.`;
       
       welcomeWrap.innerHTML = `
         <div class="chat-avatar-sm" aria-hidden="true">${CHAT_ICONS.spark}</div>
         <div class="chat-bubble-wrap">
           <div class="chat-bubble bot">
             <p><strong>Hi ${mcSafeEscape(userName)}! 👋</strong></p>
-            <p>I'm your MindCare AI wellness companion. I'm here to support your daily student life with personalized, evidence-grounded coping strategies.</p>
-            <p style="font-size:0.78rem; color:var(--ink-faint); margin-top:6px;"><em>Note: MindCare AI is educational and non-diagnostic; it does not replace licensed medical care.</em></p>
+            <p>I'm your Mindcare Campus wellness companion. I'm here to support your daily student life with personalized, evidence-grounded coping strategies.</p>
+            <p style="font-size:0.78rem; color:var(--ink-faint); margin-top:6px;"><em>Note: Mindcare Campus is educational and non-diagnostic; it does not replace licensed medical care.</em></p>
           </div>
           <div class="chat-meta-row">
             <span class="chat-time">${mcFormatTime()}</span>
@@ -780,7 +780,7 @@ const MindCareChat = (() => {
         const isUser = m.role === "user";
         const isError = m.role === "error";
 
-        const userInitial = typeof MindCareAuth !== "undefined" ? MindCareAuth.initials(currentUser?.name || "You") : "U";
+        const userInitial = typeof MindcareCampusAuth !== "undefined" ? MindcareCampusAuth.initials(currentUser?.name || "You") : "U";
         const avatarHtml = isUser
           ? `<div class="chat-avatar-sm user-av" aria-hidden="true">${mcSafeEscape(userInitial)}</div>`
           : `<div class="chat-avatar-sm" aria-hidden="true">${CHAT_ICONS.spark}</div>`;
@@ -856,7 +856,7 @@ const MindCareChat = (() => {
     el.innerHTML = `
       <div class="chat-avatar-sm" aria-hidden="true">${CHAT_ICONS.spark}</div>
       <div class="chat-bubble-wrap">
-        <div class="chat-typing-bubble" aria-label="MindCare AI is thinking">
+        <div class="chat-typing-bubble" aria-label="Mindcare Campus is thinking">
           <span></span><span></span><span></span>
         </div>
       </div>
@@ -921,7 +921,7 @@ const MindCareChat = (() => {
     try {
       const context = mcBuildChatContext(currentUser);
 
-      await MindCareAPI.chatStream(text, history, context, {
+      await MindcareCampusAPI.chatStream(text, history, context, {
         signal: currentAbortController.signal,
         onChunk: (chunk, accumulated) => {
           hideTyping();
@@ -1126,8 +1126,8 @@ const MindCareChat = (() => {
 
   function init(user) {
     if (user) currentUser = user;
-    if (!currentUser && typeof MindCareAuth !== "undefined") {
-      currentUser = MindCareAuth.getCurrentUser();
+    if (!currentUser && typeof MindcareCampusAuth !== "undefined") {
+      currentUser = MindcareCampusAuth.getCurrentUser();
     }
 
     if (isMounted || document.getElementById("mc-chat-fab")) {
@@ -1140,12 +1140,12 @@ const MindCareChat = (() => {
     wrap.id = "mc-global-chat-root";
     wrap.innerHTML = `
       <!-- Floating Action Button -->
-      <button class="chat-fab" id="mc-chat-fab" aria-label="Open MindCare AI Assistant" aria-expanded="false" title="Chat with AI">
+      <button class="chat-fab" id="mc-chat-fab" aria-label="Open Mindcare Campus Assistant" aria-expanded="false" title="Chat with AI">
         ${CHAT_ICONS.chat}
       </button>
 
       <!-- Main Assistant Panel -->
-      <div class="chat-panel" id="mc-chat-panel" role="dialog" aria-modal="true" aria-label="MindCare AI Assistant">
+      <div class="chat-panel" id="mc-chat-panel" role="dialog" aria-modal="true" aria-label="Mindcare Campus Assistant">
         
         <!-- Header -->
         <header class="chat-header">
@@ -1154,7 +1154,7 @@ const MindCareChat = (() => {
               ${CHAT_ICONS.spark}
             </div>
             <div class="chat-header-titles">
-              <h3 class="chat-title">MindCare AI Assistant</h3>
+              <h3 class="chat-title">Mindcare Campus Assistant</h3>
               <div class="chat-status">
                 <span class="chat-status-dot" aria-hidden="true"></span>
                 <span>Online · Supportive AI</span>
@@ -1426,16 +1426,16 @@ const MindCareChat = (() => {
 })();
 
 if (typeof window !== "undefined") {
-  window.MindCareChat = MindCareChat;
-  window.mcInitChatbot = (user) => MindCareChat.init(user);
-  window.mcOpenChat = () => MindCareChat.open();
-  window.mcCloseChat = () => MindCareChat.close();
-  window.mcToggleChat = () => MindCareChat.toggle();
-  window.mcClearChat = () => MindCareChat.clearChat();
+  window.MindcareCampusChat = MindcareCampusChat;
+  window.mcInitChatbot = (user) => MindcareCampusChat.init(user);
+  window.mcOpenChat = () => MindcareCampusChat.open();
+  window.mcCloseChat = () => MindcareCampusChat.close();
+  window.mcToggleChat = () => MindcareCampusChat.toggle();
+  window.mcClearChat = () => MindcareCampusChat.clearChat();
 
   window.addEventListener("pagehide", () => {
     try {
-      const email = typeof MindCareAuth !== "undefined" && MindCareAuth.getCurrentUser()?.email;
+      const email = typeof MindcareCampusAuth !== "undefined" && MindcareCampusAuth.getCurrentUser()?.email;
       const key = `mindcare_chat_${email || "guest"}`;
       sessionStorage.removeItem(key);
       sessionStorage.removeItem("mindcare_chat_guest");
@@ -1445,9 +1445,9 @@ if (typeof window !== "undefined") {
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
-      MindCareChat.init();
+      MindcareCampusChat.init();
     });
   } else {
-    MindCareChat.init();
+    MindcareCampusChat.init();
   }
 }

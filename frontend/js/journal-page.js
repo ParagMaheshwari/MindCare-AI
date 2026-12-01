@@ -154,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Editor Management: Load Saved Entry (View/Edit Mode)
   // ---------------------------------------------------------------------------
   function loadEntry(id) {
-    const entry = MindCareStore.getJournalEntryById(user.email, id);
+    const entry = MindcareCampusStore.getJournalEntryById(user.email, id);
     if (!entry) return;
 
     activeEntryId = entry.id;
@@ -231,12 +231,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderEntries(query = "") {
-    const allEntries = MindCareStore.getJournalEntries(user.email);
+    const allEntries = MindcareCampusStore.getJournalEntries(user.email);
     if (countBadgeEl) {
       countBadgeEl.textContent = `${allEntries.length} ${allEntries.length === 1 ? "entry" : "entries"}`;
     }
 
-    const filtered = MindCareStore.searchJournalEntries(user.email, query);
+    const filtered = MindcareCampusStore.searchJournalEntries(user.email, query);
 
     if (filtered.length === 0) {
       if (query) {
@@ -384,7 +384,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const title = titleInput.value.trim() || "Untitled Reflection";
-    const saved = MindCareStore.saveJournalEntry(user.email, {
+    const saved = MindcareCampusStore.saveJournalEntry(user.email, {
       id: activeEntryId,
       title,
       content,
@@ -428,7 +428,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   deleteConfirmBtn.addEventListener("click", () => {
     if (!activeEntryId) return;
-    MindCareStore.deleteJournalEntry(user.email, activeEntryId);
+    MindcareCampusStore.deleteJournalEntry(user.email, activeEntryId);
     deleteConfirmBox.style.display = "none";
     resetEditor(false);
     showToast("✓ Journal entry deleted");
@@ -456,17 +456,17 @@ document.addEventListener("DOMContentLoaded", () => {
     reflectBtn.disabled = true;
     reflectBtn.classList.add("reflecting");
     if (reflectBtnLabel) {
-      reflectBtnLabel.textContent = "✨ MindCare is reflecting...";
+      reflectBtnLabel.textContent = "✨ Mindcare Campus is reflecting...";
     }
 
     try {
-      const reflection = await MindCareAPI.reflectJournal(titleInput.value.trim(), content);
+      const reflection = await MindcareCampusAPI.reflectJournal(titleInput.value.trim(), content);
       currentReflectionData = reflection;
       renderReflection(reflection);
 
       // Save reflection with the active entry
       const title = titleInput.value.trim() || "Untitled Reflection";
-      const saved = MindCareStore.saveJournalEntry(user.email, {
+      const saved = MindcareCampusStore.saveJournalEntry(user.email, {
         id: activeEntryId,
         title,
         content,
@@ -501,7 +501,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initial Page Load
   // ---------------------------------------------------------------------------
   renderEntries();
-  const existingEntries = MindCareStore.getJournalEntries(user.email);
+  const existingEntries = MindcareCampusStore.getJournalEntries(user.email);
   if (existingEntries.length > 0) {
     loadEntry(existingEntries[0].id);
   } else {

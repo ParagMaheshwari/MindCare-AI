@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MindCare AI — design system
+   Mindcare Campus — design system
    Palette: sage-white canvas, deep moss-green brand, dusty periwinkle accent.
    Type: Fraunces (headlines) + Plus Jakarta Sans (UI/body).
    ========================================================================== */
@@ -8189,7 +8189,7 @@ html, body {
 }
 
 /* --------------------------------------------------------------------------
-   "How MindCare Works" Section
+   "How Mindcare Campus Works" Section
    -------------------------------------------------------------------------- */
 .section-how-it-works {
   padding: 56px 0 48px;
@@ -8945,7 +8945,7 @@ html, body {
    Chat FAB Tooltip Hint
    -------------------------------------------------------------------------- */
 .chat-fab::after {
-  content: "Chat with MindCare AI";
+  content: "Chat with Mindcare Campus";
   position: absolute;
   right: 66px;
   background: var(--surface);

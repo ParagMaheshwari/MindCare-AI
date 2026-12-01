@@ -1,5 +1,5 @@
 /**
- * storage.js — Unified Data Architecture for MindCare AI.
+ * storage.js — Unified Data Architecture for Mindcare Campus.
  * Handles:
  *  - User Profiles (name, age, country, academic level, etc.)
  *  - Assessment History & Predictions
@@ -11,7 +11,7 @@
  *  - Privacy & Data Management Controls
  */
 
-const MindCareStore = (() => {
+const MindcareCampusStore = (() => {
   const PREFIX = "mindcare_";
   const KEYS = {
     PROFILES: `${PREFIX}profiles`,
@@ -38,7 +38,7 @@ const MindCareStore = (() => {
     try {
       localStorage.setItem(key, JSON.stringify(val));
     } catch (e) {
-      console.error(`MindCareStore write failed for ${key}:`, e);
+      console.error(`MindcareCampusStore write failed for ${key}:`, e);
     }
   }
 
@@ -74,7 +74,7 @@ const MindCareStore = (() => {
     all[key] = updated;
     _write(KEYS.PROFILES, all);
 
-    // Also sync to MindCareAuth users if name or email changed
+    // Also sync to MindcareCampusAuth users if name or email changed
     try {
       const users = _read("mindcare_users", {});
       if (users[key]) {
@@ -310,8 +310,8 @@ const MindCareStore = (() => {
 
     // Asynchronously sync to backend if API client is available
     try {
-      if (typeof MindCareAPI !== "undefined" && MindCareAPI.createMood && MindCareAPI.hasToken && MindCareAPI.hasToken()) {
-        MindCareAPI.createMood({
+      if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.createMood && MindcareCampusAPI.hasToken && MindcareCampusAPI.hasToken()) {
+        MindcareCampusAPI.createMood({
           mood: entry.mood,
           note: entry.note,
           is_voice_entry: entry.isVoiceEntry,
@@ -421,8 +421,8 @@ const MindCareStore = (() => {
 
     // Asynchronously sync to backend
     try {
-      if (typeof MindCareAPI !== "undefined" && MindCareAPI.createJournal && MindCareAPI.hasToken && MindCareAPI.hasToken()) {
-        MindCareAPI.createJournal({
+      if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.createJournal && MindcareCampusAPI.hasToken && MindcareCampusAPI.hasToken()) {
+        MindcareCampusAPI.createJournal({
           id: entry.id,
           title: entry.title,
           content: entry.content,
@@ -455,8 +455,8 @@ const MindCareStore = (() => {
     _write(KEYS.JOURNALS, all);
 
     try {
-      if (typeof MindCareAPI !== "undefined" && MindCareAPI.deleteJournal && MindCareAPI.hasToken && MindCareAPI.hasToken()) {
-        MindCareAPI.deleteJournal(id).catch((err) => console.warn("Background journal delete failed:", err));
+      if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.deleteJournal && MindcareCampusAPI.hasToken && MindcareCampusAPI.hasToken()) {
+        MindcareCampusAPI.deleteJournal(id).catch((err) => console.warn("Background journal delete failed:", err));
       }
     } catch {}
   }
@@ -536,8 +536,8 @@ const MindCareStore = (() => {
     _write(KEYS.GOALS, all);
 
     try {
-      if (typeof MindCareAPI !== "undefined" && MindCareAPI.createGoal && MindCareAPI.hasToken && MindCareAPI.hasToken()) {
-        MindCareAPI.createGoal({
+      if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.createGoal && MindcareCampusAPI.hasToken && MindcareCampusAPI.hasToken()) {
+        MindcareCampusAPI.createGoal({
           id: goal.id,
           title: goal.title,
           category: goal.category,
@@ -561,8 +561,8 @@ const MindCareStore = (() => {
       _write(KEYS.GOALS, all);
 
       try {
-        if (typeof MindCareAPI !== "undefined" && MindCareAPI.updateGoalStatus && MindCareAPI.hasToken && MindCareAPI.hasToken()) {
-          MindCareAPI.updateGoalStatus(id, status).catch((err) => console.warn("Background goal status sync failed:", err));
+        if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.updateGoalStatus && MindcareCampusAPI.hasToken && MindcareCampusAPI.hasToken()) {
+          MindcareCampusAPI.updateGoalStatus(id, status).catch((err) => console.warn("Background goal status sync failed:", err));
         }
       } catch {}
     }
@@ -579,8 +579,8 @@ const MindCareStore = (() => {
     _write(KEYS.GOALS, all);
 
     try {
-      if (typeof MindCareAPI !== "undefined" && MindCareAPI.deleteGoal && MindCareAPI.hasToken && MindCareAPI.hasToken()) {
-        MindCareAPI.deleteGoal(id).catch((err) => console.warn("Background goal delete failed:", err));
+      if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.deleteGoal && MindcareCampusAPI.hasToken && MindcareCampusAPI.hasToken()) {
+        MindcareCampusAPI.deleteGoal(id).catch((err) => console.warn("Background goal delete failed:", err));
       }
     } catch {}
   }
@@ -843,13 +843,13 @@ const MindCareStore = (() => {
   };
 })();
 
-// Backward compatibility bridge for MindCareResults
-window.MindCareStore = MindCareStore;
-window.MindCareResults = {
-  saveAssessment: (email, formData, score, meta) => MindCareStore.saveAssessment(email, formData, score, meta),
-  getHistory: (email) => MindCareStore.getAssessments(email),
-  getLatest: (email) => MindCareStore.getLatestAssessment(email),
-  getById: (email, id) => MindCareStore.getAssessmentById(email, id),
+// Backward compatibility bridge for MindcareCampusResults
+window.MindcareCampusStore = MindcareCampusStore;
+window.MindcareCampusResults = {
+  saveAssessment: (email, formData, score, meta) => MindcareCampusStore.saveAssessment(email, formData, score, meta),
+  getHistory: (email) => MindcareCampusStore.getAssessments(email),
+  getLatest: (email) => MindcareCampusStore.getLatestAssessment(email),
+  getById: (email, id) => MindcareCampusStore.getAssessmentById(email, id),
   setActiveResult: (rec) => localStorage.setItem("mindcare_latest_result", JSON.stringify(rec)),
   getActiveResult: () => {
     try {

@@ -3,7 +3,7 @@
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const user = typeof MindCareAuth !== "undefined" ? MindCareAuth.getCurrentUser() : null;
+  const user = typeof MindcareCampusAuth !== "undefined" ? MindcareCampusAuth.getCurrentUser() : null;
   const mount = document.getElementById("app-shell-mount");
 
   if (user) {
@@ -22,19 +22,19 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="mark" style="width:32px; height:32px; border-radius:50%; background:var(--moss); display:flex; align-items:center; justify-content:center;">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c9 0 14-5 14-14 0 0-13-2-14 9-.4 3 0 5 0 5Z"/><path d="M5 20c0-6 3-9 8-11"/></svg>
             </span>
-            <span>MindCare AI</span>
+            <span>Mindcare Campus</span>
           </a>
           <div class="top-nav-actions" style="display:flex; align-items:center; gap:12px;">
             <button type="button" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme" style="width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:var(--surface); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink);">
-              ${typeof MindCareTheme !== "undefined" && MindCareTheme.get() === "dark" ? MindCareTheme.ICONS.sun : "🌓"}
+              ${typeof MindcareCampusTheme !== "undefined" && MindcareCampusTheme.get() === "dark" ? MindcareCampusTheme.ICONS.sun : "🌓"}
             </button>
             <a href="wellness.html" class="btn btn-secondary btn-sm">Wellness Hub</a>
             <a href="login.html" class="btn btn-primary btn-sm">Log In</a>
           </div>
         </header>
       `;
-      if (typeof MindCareTheme !== "undefined") {
-        MindCareTheme.updateButtons();
+      if (typeof MindcareCampusTheme !== "undefined") {
+        MindcareCampusTheme.updateButtons();
       }
     }
     if (typeof mcInitChatbot === "function") {

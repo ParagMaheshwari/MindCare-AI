@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone, idempotent database migration & seed script for the MindCare AI
+Standalone, idempotent database migration & seed script for the Mindcare Campus
 Counselor Appointment Booking feature.
 
 Creates:
@@ -31,7 +31,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
 )
-logger = logging.getLogger("mindcare-counseling-migration")
+logger = logging.getLogger("mindcare_campus-counseling-migration")
 
 SAMPLE_COUNSELORS = [
     {

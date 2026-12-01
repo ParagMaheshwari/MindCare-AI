@@ -203,18 +203,18 @@ function generatePersonalizedWellnessPlan(userData, score) {
 /* Assessment history storage (per user, localStorage)                    */
 /* ---------------------------------------------------------------------- */
 
-// Unified MindCareResults delegating to MindCareStore and exposed on window
+// Unified MindcareCampusResults delegating to MindcareCampusStore and exposed on window
 if (typeof window !== "undefined") {
   window.scoreRanges = scoreRanges;
   window.getScoreCategory = getScoreCategory;
   window.scoreInterpretations = scoreInterpretations;
   window.generateWellnessSuggestions = generateWellnessSuggestions;
   window.generatePersonalizedWellnessPlan = generatePersonalizedWellnessPlan;
-  window.MindCareResults = window.MindCareResults || {
-    saveAssessment: (email, formData, score, meta) => (window.MindCareStore ? window.MindCareStore.saveAssessment(email, formData, score, meta) : null),
-    getHistory: (email) => (window.MindCareStore ? window.MindCareStore.getAssessments(email) : []),
-    getLatest: (email) => (window.MindCareStore ? window.MindCareStore.getLatestAssessment(email) : null),
-    getById: (email, id) => (window.MindCareStore ? window.MindCareStore.getAssessmentById(email, id) : null),
+  window.MindcareCampusResults = window.MindcareCampusResults || {
+    saveAssessment: (email, formData, score, meta) => (window.MindcareCampusStore ? window.MindcareCampusStore.saveAssessment(email, formData, score, meta) : null),
+    getHistory: (email) => (window.MindcareCampusStore ? window.MindcareCampusStore.getAssessments(email) : []),
+    getLatest: (email) => (window.MindcareCampusStore ? window.MindcareCampusStore.getLatestAssessment(email) : null),
+    getById: (email, id) => (window.MindcareCampusStore ? window.MindcareCampusStore.getAssessmentById(email, id) : null),
     setActiveResult: (rec) => localStorage.setItem("mindcare_latest_result", JSON.stringify(rec)),
     getActiveResult: () => {
       try {

@@ -8,7 +8,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '.env'))
 load_dotenv()
 
-logger = logging.getLogger('mindcare-db')
+logger = logging.getLogger('mindcare_campus-db')
 
 DB_HOST = os.getenv('DB_HOST', '127.0.0.1')
 DB_PORT = os.getenv('DB_PORT', '3306')

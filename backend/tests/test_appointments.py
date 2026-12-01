@@ -22,12 +22,12 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 # Configure isolated temporary SQLite database BEFORE importing backend modules
-_TMP_DIR = tempfile.mkdtemp(prefix="mindcare_appt_test_")
+_TMP_DIR = tempfile.mkdtemp(prefix="mindcare_campus_appt_test_")
 _TEST_DB_PATH = os.path.join(_TMP_DIR, "test_counseling.db").replace("\\", "/")
 os.environ["SQLITE_DB_PATH"] = _TEST_DB_PATH
 os.environ.pop("DATABASE_URL", None)
 os.environ["RENDER"] = "1"  # Forces SQLite engine cleanly without probing local MySQL
-os.environ["SECRET_KEY"] = "test_secret_key_mindcare_appointments_only"
+os.environ["SECRET_KEY"] = "test_secret_key_mindcare_campus_appointments_only"
 
 BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BACKEND_DIR not in sys.path:

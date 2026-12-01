@@ -120,8 +120,8 @@
     `;
   }
 
-  global.MINDCARE_STRESS_CONFIG = STRESS_CONFIG;
-  global.MindCareStress = {
+  global.MINDCARE_CAMPUS_STRESS_CONFIG = STRESS_CONFIG;
+  global.MindcareCampusStress = {
     CONFIG: STRESS_CONFIG,
     classifyStress,
     classifyFromAssessment,

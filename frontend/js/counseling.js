@@ -183,8 +183,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderSessionExpiredCard(containerEl, onRecovered) {
     if (!containerEl) return;
     try {
-      if (typeof MindCareAPI !== "undefined" && MindCareAPI.clearToken) {
-        MindCareAPI.clearToken();
+      if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.clearToken) {
+        MindcareCampusAPI.clearToken();
       }
     } catch {}
 
@@ -233,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById(loginPageBtnId)?.addEventListener("click", (e) => {
       e.preventDefault();
       try {
-        if (typeof MindCareAPI !== "undefined" && MindCareAPI.clearToken) MindCareAPI.clearToken();
+        if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.clearToken) MindcareCampusAPI.clearToken();
         localStorage.removeItem("mindcare_session");
         localStorage.removeItem("mindcare_current_user");
         sessionStorage.removeItem("mindcare_session");
@@ -261,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
-        await MindCareAuth.loginUser({ email: emailVal, password: passVal, remember: true });
+        await MindcareCampusAuth.loginUser({ email: emailVal, password: passVal, remember: true });
         containerEl.style.display = "none";
         if (typeof onRecovered === "function") {
           onRecovered();
@@ -312,23 +312,23 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------------------------------------------------------------------------
 
   function initStressBanner() {
-    if (!stressBannerEl || typeof MindCareStress === "undefined") return;
+    if (!stressBannerEl || typeof MindcareCampusStress === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const queryStress = params.get("stress");
 
     let tier = null;
     if (queryStress && ["LOW", "MODERATE", "HIGH", "CRITICAL"].includes(queryStress.toUpperCase())) {
       tier = queryStress.toUpperCase();
-    } else if (typeof MindCareStore !== "undefined" && MindCareStore.getLatestAssessment) {
-      const latest = MindCareStore.getLatestAssessment(user.email);
+    } else if (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getLatestAssessment) {
+      const latest = MindcareCampusStore.getLatestAssessment(user.email);
       if (latest) {
-        tier = MindCareStress.classifyFromAssessment(latest);
+        tier = MindcareCampusStress.classifyFromAssessment(latest);
       }
     }
 
     if (tier) {
       activeStressTier = tier;
-      if (MindCareStress.isHighOrCritical(tier)) {
+      if (MindcareCampusStress.isHighOrCritical(tier)) {
         // Render only emergency info + supportive prompt without redundant CTA on the booking page itself
         const isCritical = tier === "CRITICAL";
         stressBannerEl.innerHTML = `
@@ -342,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="mc-emergency-contacts-row">
                   <a href="tel:14416" class="mc-emergency-chip">📞 Tele-MANAS: <strong>14416</strong></a>
                   <a href="tel:18008914416" class="mc-emergency-chip">📞 Toll-Free: <strong>1800-891-4416</strong></a>
-                  <span class="mc-emergency-chip is-campus">🏫 Campus Emergency: <strong>${escapeHtml(MindCareStress.CONFIG.EMERGENCY_CONTACTS.campusEmergencyPlaceholder)}</strong></span>
+                  <span class="mc-emergency-chip is-campus">🏫 Campus Emergency: <strong>${escapeHtml(MindcareCampusStress.CONFIG.EMERGENCY_CONTACTS.campusEmergencyPlaceholder)}</strong></span>
                 </div>
               </div>
             ` : ""}
@@ -422,14 +422,14 @@ document.addEventListener("DOMContentLoaded", () => {
     errorEl.style.display = "none";
     gridEl.style.display = "none";
 
-    if (typeof MindCareAPI !== "undefined" && MindCareAPI.hasToken && !MindCareAPI.hasToken()) {
+    if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.hasToken && !MindcareCampusAPI.hasToken()) {
       loadingEl.style.display = "none";
       renderSessionExpiredCard(errorEl, loadCounselors);
       return;
     }
 
     try {
-      const data = await MindCareAPI.getCounselors();
+      const data = await MindcareCampusAPI.getCounselors();
       counselors = (data && data.counselors) || [];
       loadingEl.style.display = "none";
 
@@ -615,7 +615,7 @@ document.addEventListener("DOMContentLoaded", () => {
     gridEl.innerHTML = "";
 
     try {
-      const res = await MindCareAPI.getCounselorSlots(selectedCounselorId, selectedDateStr, userTimezone);
+      const res = await MindcareCampusAPI.getCounselorSlots(selectedCounselorId, selectedDateStr, userTimezone);
       loadingEl.style.display = "none";
       const slots = (res && res.slots) || [];
 
@@ -740,7 +740,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const cidPayload = isAny ? null : Number(selectedCounselorId);
 
       if (rescheduleTarget) {
-        const resp = await MindCareAPI.rescheduleAppointment(rescheduleTarget.id, {
+        const resp = await MindcareCampusAPI.rescheduleAppointment(rescheduleTarget.id, {
           counselor_id: cidPayload,
           any_available: isAny,
           start_time: selectedSlot.start_time,
@@ -749,7 +749,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         bookedAppt = resp.appointment || resp;
       } else {
-        bookedAppt = await MindCareAPI.bookAppointment({
+        bookedAppt = await MindcareCampusAPI.bookAppointment({
           counselor_id: cidPayload,
           any_available: isAny,
           start_time: selectedSlot.start_time,
@@ -830,7 +830,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function refreshUpcomingCountBadge() {
     try {
-      const data = await MindCareAPI.getMyAppointments();
+      const data = await MindcareCampusAPI.getMyAppointments();
       const cnt = (data && data.upcoming) ? data.upcoming.length : 0;
       if (upcomingCountBadge) {
         upcomingCountBadge.textContent = String(cnt);
@@ -850,14 +850,14 @@ document.addEventListener("DOMContentLoaded", () => {
     errorEl.style.display = "none";
     contentEl.style.display = "none";
 
-    if (typeof MindCareAPI !== "undefined" && MindCareAPI.hasToken && !MindCareAPI.hasToken()) {
+    if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.hasToken && !MindcareCampusAPI.hasToken()) {
       loadingEl.style.display = "none";
       renderSessionExpiredCard(errorEl, loadMyAppointments);
       return;
     }
 
     try {
-      const data = await MindCareAPI.getMyAppointments();
+      const data = await MindcareCampusAPI.getMyAppointments();
       loadingEl.style.display = "none";
       contentEl.style.display = "block";
 
@@ -991,7 +991,7 @@ document.addEventListener("DOMContentLoaded", () => {
       this.disabled = true;
       this.textContent = "Cancelling...";
       try {
-        await MindCareAPI.cancelAppointment(apptId);
+        await MindcareCampusAPI.cancelAppointment(apptId);
         closeModal();
         loadMyAppointments();
       } catch (err) {

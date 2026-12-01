@@ -6,11 +6,11 @@
  * below so it can later be swapped for real calls to FastAPI + a database
  * without touching any other file:
  *
- *   MindCareAuth.registerUser({ name, email, password })
- *   MindCareAuth.loginUser({ email, password })
- *   MindCareAuth.logoutUser()
- *   MindCareAuth.getCurrentUser()
- *   MindCareAuth.requireAuth()
+ *   MindcareCampusAuth.registerUser({ name, email, password })
+ *   MindcareCampusAuth.loginUser({ email, password })
+ *   MindcareCampusAuth.logoutUser()
+ *   MindcareCampusAuth.getCurrentUser()
+ *   MindcareCampusAuth.requireAuth()
  *
  * IMPORTANT: passwords are never stored in plain text, even in this mock —
  * they are hashed with the browser's native SubtleCrypto (SHA-256) before
@@ -19,7 +19,7 @@
  * avoids the worst mistake (plain text) while there is no backend yet.
  */
 
-const MindCareAuth = (() => {
+const MindcareCampusAuth = (() => {
   const USERS_KEY = "mindcare_users";
   const SESSION_KEY = "mindcare_session";
   const USER_KEY = "mindcare_current_user";
@@ -40,8 +40,8 @@ const MindCareAuth = (() => {
     const key = email.trim().toLowerCase();
     let authRes = null;
 
-    if (typeof MindCareAPI !== "undefined" && MindCareAPI.register) {
-      authRes = await MindCareAPI.register({ name: name.trim(), email: key, password });
+    if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.register) {
+      authRes = await MindcareCampusAPI.register({ name: name.trim(), email: key, password });
     }
 
     const userObj = (authRes && authRes.user) ? authRes.user : {
@@ -59,10 +59,10 @@ const MindCareAuth = (() => {
 
     // Hydrate local cache from central backend database
     try {
-      if (typeof MindCareAPI !== "undefined" && MindCareAPI.syncUserData && MindCareAPI.hasToken && MindCareAPI.hasToken()) {
-        const syncData = await MindCareAPI.syncUserData();
-        if (syncData && typeof MindCareStore !== "undefined" && MindCareStore.syncFromBackend) {
-          MindCareStore.syncFromBackend(key, syncData);
+      if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.syncUserData && MindcareCampusAPI.hasToken && MindcareCampusAPI.hasToken()) {
+        const syncData = await MindcareCampusAPI.syncUserData();
+        if (syncData && typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.syncFromBackend) {
+          MindcareCampusStore.syncFromBackend(key, syncData);
         }
       }
     } catch (e) {
@@ -76,8 +76,8 @@ const MindCareAuth = (() => {
     const key = email.trim().toLowerCase();
     let authRes = null;
 
-    if (typeof MindCareAPI !== "undefined" && MindCareAPI.login) {
-      authRes = await MindCareAPI.login({ email: key, password, remember });
+    if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.login) {
+      authRes = await MindcareCampusAPI.login({ email: key, password, remember });
     }
 
     const userObj = (authRes && authRes.user)
@@ -102,10 +102,10 @@ const MindCareAuth = (() => {
 
     // Hydrate local cache from central backend database
     try {
-      if (typeof MindCareAPI !== "undefined" && MindCareAPI.syncUserData && MindCareAPI.hasToken && MindCareAPI.hasToken()) {
-        const syncData = await MindCareAPI.syncUserData();
-        if (syncData && typeof MindCareStore !== "undefined" && MindCareStore.syncFromBackend) {
-          MindCareStore.syncFromBackend(key, syncData);
+      if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.syncUserData && MindcareCampusAPI.hasToken && MindcareCampusAPI.hasToken()) {
+        const syncData = await MindcareCampusAPI.syncUserData();
+        if (syncData && typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.syncFromBackend) {
+          MindcareCampusStore.syncFromBackend(key, syncData);
         }
       }
     } catch (e) {
@@ -116,8 +116,8 @@ const MindCareAuth = (() => {
   }
 
   function logoutUser() {
-    if (typeof MindCareAPI !== "undefined" && MindCareAPI.clearToken) {
-      MindCareAPI.clearToken();
+    if (typeof MindcareCampusAPI !== "undefined" && MindcareCampusAPI.clearToken) {
+      MindcareCampusAPI.clearToken();
     }
     localStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(USER_KEY);

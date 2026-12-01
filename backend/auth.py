@@ -18,7 +18,7 @@ load_dotenv()
 _configured_secret = os.getenv('SECRET_KEY')
 if not _configured_secret or _configured_secret == 'mindcare_default_jwt_secret_key_change_me':
     import logging
-    logging.getLogger('mindcare-auth').warning(
+    logging.getLogger('mindcare_campus-auth').warning(
         "SECURITY NOTICE: Default or empty JWT SECRET_KEY is in use! Set a strong random SECRET_KEY in backend/.env before production deployment."
     )
 SECRET_KEY = _configured_secret or 'mindcare_default_jwt_secret_key_change_me'

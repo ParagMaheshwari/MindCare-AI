@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Personalized Recommendations & Wellness Hub — MindCare AI</title>
+<title>Personalized Recommendations & Wellness Hub — Mindcare Campus</title>
 <link rel="stylesheet" href="css/style.css?v=2.5" />
 <script>
   (function() {
@@ -455,7 +455,7 @@
 <script src="js/wellness-pillars.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
-    const user = typeof MindCareAuth !== "undefined" ? MindCareAuth.getCurrentUser() : null;
+    const user = typeof MindcareCampusAuth !== "undefined" ? MindcareCampusAuth.getCurrentUser() : null;
     const mount = document.getElementById("app-shell-mount");
 
     if (user) {
@@ -474,19 +474,19 @@
               <span class="mark" style="width:32px; height:32px; border-radius:50%; background:var(--moss); display:flex; align-items:center; justify-content:center;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c9 0 14-5 14-14 0 0-13-2-14 9-.4 3 0 5 0 5Z"/><path d="M5 20c0-6 3-9 8-11"/></svg>
               </span>
-              <span>MindCare AI</span>
+              <span>Mindcare Campus</span>
             </a>
             <div class="top-nav-actions" style="display:flex; align-items:center; gap:12px;">
               <button type="button" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme" style="width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:var(--surface); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink);">
-                ${typeof MindCareTheme !== "undefined" && MindCareTheme.get() === "dark" ? MindCareTheme.ICONS.sun : "🌓"}
+                ${typeof MindcareCampusTheme !== "undefined" && MindcareCampusTheme.get() === "dark" ? MindcareCampusTheme.ICONS.sun : "🌓"}
               </button>
               <a href="assessment.html" class="btn btn-secondary btn-sm">Assessment</a>
               <a href="login.html" class="btn btn-primary btn-sm">Log In</a>
             </div>
           </header>
         `;
-        if (typeof MindCareTheme !== "undefined") {
-          MindCareTheme.updateButtons();
+        if (typeof MindcareCampusTheme !== "undefined") {
+          MindcareCampusTheme.updateButtons();
         }
       }
       if (typeof mcInitChatbot === "function") {
@@ -512,8 +512,8 @@
     if (!container) return;
 
     let record = null;
-    if (typeof MindCareStore !== "undefined" && MindCareStore.getLatestAssessment) {
-      record = MindCareStore.getLatestAssessment(user ? user.email : null);
+    if (typeof MindcareCampusStore !== "undefined" && MindcareCampusStore.getLatestAssessment) {
+      record = MindcareCampusStore.getLatestAssessment(user ? user.email : null);
     }
     if (!record) {
       try {
@@ -585,7 +585,7 @@
             <span class="badge badge-neutral" style="margin-bottom:8px; display:inline-block;">Unlock Personalized Insights</span>
             <h2 style="font-size:1.35rem; color:var(--ink); margin-bottom:8px;">Want Tailored Recommendations?</h2>
             <p style="font-size:0.92rem; color:var(--ink-soft); margin:0; line-height:1.55;">
-              Complete our structured 4-step assessment covering sleep duration, study hours, screen habits, and physical activity. MindCare AI calculates your score and generates tailored daily micro-habits.
+              Complete our structured 4-step assessment covering sleep duration, study hours, screen habits, and physical activity. Mindcare Campus calculates your score and generates tailored daily micro-habits.
             </p>
           </div>
           <div>

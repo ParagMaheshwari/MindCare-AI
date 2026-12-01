@@ -4,7 +4,7 @@
  * Integrates:
  *  - Web Speech API (SpeechRecognition) for client-side transcription
  *  - Web Audio API (VoiceAnalyzer) for acoustic pitch, pause, energy, and speaking rate analysis
- *  - Client-side text sentiment engine (MindCareSentiment)
+ *  - Client-side text sentiment engine (MindcareCampusSentiment)
  *  - Combined "What the words say" vs "How it sounded" dual signal scoring
  *  - Graceful degradation to standard text check-in
  */
@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Check if user already checked in today
-  const existingToday = MindCareStore.getTodayMood(user.email);
+  const existingToday = MindcareCampusStore.getTodayMood(user.email);
   if (existingToday) {
     selectedMood = existingToday.mood;
     noteInput.value = existingToday.note || "";
@@ -300,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cleanText = (transcript || "").trim();
 
     // 1. Text Sentiment Analysis
-    const sentiment = MindCareSentiment.analyze(cleanText);
+    const sentiment = MindcareCampusSentiment.analyze(cleanText);
     const textScore = sentiment.normalizedScore; // 1.0 - 5.0
 
     // 2. Vocal Tone Analysis (from Acoustic Features)
@@ -396,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const wordCount = (entry.transcript || entry.note || "").split(/\s+/).filter(Boolean).length;
     wordCountEl.textContent = `${wordCount} words`;
 
-    const sentiment = MindCareSentiment.analyze(entry.transcript || entry.note || "");
+    const sentiment = MindcareCampusSentiment.analyze(entry.transcript || entry.note || "");
     const toneScore = entry.vocalToneScore || 3.0;
     const toneLabel = entry.vocalToneScore >= 3.5 ? "Lively & Animated" : (entry.vocalToneScore <= 2.5 ? "Low Energy" : "Balanced");
 
@@ -436,7 +436,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const isVoice = currentVoiceData.isVoiceEntry;
     const note = noteInput.value.trim();
 
-    const saved = MindCareStore.saveMood(user.email, {
+    const saved = MindcareCampusStore.saveMood(user.email, {
       mood: selectedMood,
       note: note,
       isVoiceEntry: isVoice,
@@ -464,7 +464,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Streaks & Analytics Display
   // ---------------------------------------------------------------------------
   function renderStreaks() {
-    const streaks = MindCareStore.getStreaks(user.email);
+    const streaks = MindcareCampusStore.getStreaks(user.email);
     const container = document.getElementById("mc-mood-streaks");
     container.innerHTML = `
       <div class="streak-card">
@@ -492,7 +492,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderAnalytics() {
-    const analytics = MindCareStore.getMoodAnalytics(user.email);
+    const analytics = MindcareCampusStore.getMoodAnalytics(user.email);
 
     // 1. Last 7 Days Track
     const weekTrack = document.getElementById("mc-week-track");
@@ -514,7 +514,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     distContainer.innerHTML = moodOrder
       .map((mVal) => {
-        const meta = MindCareStore.MOOD_META[mVal];
+        const meta = MindcareCampusStore.MOOD_META[mVal];
         const count = analytics.distribution[mVal] || 0;
         const pct = Math.round((count / total) * 100);
         return `
