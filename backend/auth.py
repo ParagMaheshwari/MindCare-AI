@@ -23,7 +23,7 @@ if not _configured_secret or _configured_secret == 'mindcare_default_jwt_secret_
     )
 SECRET_KEY = _configured_secret or 'mindcare_default_jwt_secret_key_change_me'
 ALGORITHM = os.getenv('ALGORITHM', 'HS256')
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv('ACCESS_TOKEN_EXPIRE_MINUTES', '1440'))
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv('ACCESS_TOKEN_EXPIRE_MINUTES', '10080'))
 
 security_bearer = HTTPBearer(auto_error=False)
 

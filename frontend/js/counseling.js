@@ -169,6 +169,144 @@ document.addEventListener("DOMContentLoaded", () => {
     bookingAlertEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  function isUnauthorizedError(err) {
+    return Boolean(
+      err && (
+        err.status === 401 ||
+        err.message === "unauthorized" ||
+        err.message === "auth_error" ||
+        String(err.friendlyMessage || "").toLowerCase().includes("session expired")
+      )
+    );
+  }
+
+  function renderSessionExpiredCard(containerEl, onRecovered) {
+    if (!containerEl) return;
+    try {
+      if (typeof MindCareAPI !== "undefined" && MindCareAPI.clearToken) {
+        MindCareAPI.clearToken();
+      }
+    } catch {}
+
+    const prefillEmail = (user && user.email) ? user.email : "";
+    const formId = `mc-reauth-form-${Math.random().toString(36).slice(2, 8)}`;
+    const emailId = `${formId}-email`;
+    const passId = `${formId}-pass`;
+    const errId = `${formId}-err`;
+    const btnId = `${formId}-btn`;
+    const loginPageBtnId = `${formId}-page`;
+
+    containerEl.innerHTML = `
+      <div class="mc-reauth-box" style="max-width:440px; margin:0 auto; text-align:left;">
+        <div style="text-align:center; margin-bottom:16px;">
+          <div style="font-size:1.8rem; margin-bottom:6px;">🔐</div>
+          <h3 style="margin:0 0 6px; font-size:1.15rem; color:var(--ink);">Sign In to Continue</h3>
+          <p style="margin:0; font-size:0.86rem; color:var(--ink-soft);">
+            Your secure session expired or the server restarted. Enter your password to continue without losing your progress.
+          </p>
+        </div>
+        <form id="${formId}" novalidate>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="${emailId}">Email</label>
+            <input type="email" id="${emailId}" value="${escapeHtml(prefillEmail)}" required autocomplete="email" />
+          </div>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="${passId}">Password</label>
+            <input type="password" id="${passId}" required autocomplete="current-password" placeholder="Enter your account password" />
+          </div>
+          <div id="${errId}" class="mc-inline-error" style="display:none; margin-bottom:12px;"></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="submit" class="btn btn-primary btn-sm" id="${btnId}" style="flex:1; min-width:160px;">Sign In &amp; Continue</button>
+            <a href="login.html?next=counseling.html" class="btn btn-secondary btn-sm" id="${loginPageBtnId}">Login Page</a>
+          </div>
+        </form>
+      </div>
+    `;
+    containerEl.style.display = "block";
+
+    const formEl = document.getElementById(formId);
+    const emailEl = document.getElementById(emailId);
+    const passEl = document.getElementById(passId);
+    const errBox = document.getElementById(errId);
+    const submitBtn = document.getElementById(btnId);
+
+    document.getElementById(loginPageBtnId)?.addEventListener("click", (e) => {
+      e.preventDefault();
+      try {
+        if (typeof MindCareAPI !== "undefined" && MindCareAPI.clearToken) MindCareAPI.clearToken();
+        localStorage.removeItem("mindcare_session");
+        localStorage.removeItem("mindcare_current_user");
+        sessionStorage.removeItem("mindcare_session");
+        sessionStorage.removeItem("mindcare_current_user");
+      } catch {}
+      window.location.href = "login.html?next=counseling.html";
+    });
+
+    formEl?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const emailVal = (emailEl?.value || "").trim();
+      const passVal = passEl?.value || "";
+      if (!emailVal || !passVal) {
+        if (errBox) {
+          errBox.textContent = "Please enter both your email and password.";
+          errBox.style.display = "block";
+        }
+        return;
+      }
+
+      if (errBox) errBox.style.display = "none";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in...";
+      }
+
+      try {
+        await MindCareAuth.loginUser({ email: emailVal, password: passVal, remember: true });
+        containerEl.style.display = "none";
+        if (typeof onRecovered === "function") {
+          onRecovered();
+        }
+        refreshUpcomingCountBadge();
+      } catch (loginErr) {
+        if (errBox) {
+          errBox.textContent = loginErr.friendlyMessage || "Incorrect email or password. Please try again.";
+          errBox.style.display = "block";
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In & Continue";
+        }
+      }
+    });
+  }
+
+  function openReauthModal(onRecovered) {
+    const existing = document.getElementById("mc-reauth-modal");
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "mc-reauth-modal";
+    backdrop.className = "mc-modal-backdrop active";
+    backdrop.innerHTML = `
+      <div class="mc-modal" role="dialog" aria-modal="true" aria-label="Sign in to continue">
+        <div id="mc-reauth-modal-body"></div>
+        <div style="margin-top:12px; text-align:right;">
+          <button type="button" class="btn btn-ghost btn-sm" id="mc-reauth-modal-close">Close</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => backdrop.remove();
+    backdrop.querySelector("#mc-reauth-modal-close")?.addEventListener("click", closeModal);
+
+    const bodyEl = backdrop.querySelector("#mc-reauth-modal-body");
+    renderSessionExpiredCard(bodyEl, () => {
+      closeModal();
+      if (typeof onRecovered === "function") onRecovered();
+    });
+  }
+
   // ---------------------------------------------------------------------------
   // Stress-Triggered Banner Resolution
   // ---------------------------------------------------------------------------
@@ -284,6 +422,12 @@ document.addEventListener("DOMContentLoaded", () => {
     errorEl.style.display = "none";
     gridEl.style.display = "none";
 
+    if (typeof MindCareAPI !== "undefined" && MindCareAPI.hasToken && !MindCareAPI.hasToken()) {
+      loadingEl.style.display = "none";
+      renderSessionExpiredCard(errorEl, loadCounselors);
+      return;
+    }
+
     try {
       const data = await MindCareAPI.getCounselors();
       counselors = (data && data.counselors) || [];
@@ -299,6 +443,10 @@ document.addEventListener("DOMContentLoaded", () => {
       gridEl.style.display = "grid";
     } catch (err) {
       loadingEl.style.display = "none";
+      if (isUnauthorizedError(err)) {
+        renderSessionExpiredCard(errorEl, loadCounselors);
+        return;
+      }
       errorEl.innerHTML = `
         <p style="color:var(--brick); margin-bottom:12px;">${escapeHtml(err.friendlyMessage || "Unable to load counselors.")}</p>
         <button type="button" class="btn btn-secondary btn-sm" id="mc-retry-counselors">↻ Retry</button>
@@ -520,6 +668,10 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     } catch (err) {
       loadingEl.style.display = "none";
+      if (isUnauthorizedError(err)) {
+        renderSessionExpiredCard(errorEl, loadSlotsForSelectedDate);
+        return;
+      }
       errorEl.innerHTML = `
         <p style="color:var(--brick); margin-bottom:12px;">${escapeHtml(err.friendlyMessage || "Unable to fetch time slots.")}</p>
         <button type="button" class="btn btn-secondary btn-sm" id="mc-retry-slots">↻ Retry</button>
@@ -614,7 +766,9 @@ document.addEventListener("DOMContentLoaded", () => {
       setBookingStep("confirmed");
       refreshUpcomingCountBadge();
     } catch (err) {
-      if (err.status === 409) {
+      if (isUnauthorizedError(err)) {
+        openReauthModal(handleConfirmBooking);
+      } else if (err.status === 409) {
         // Race condition or clash: show clear message and auto-refresh slot grid!
         showBookingAlert(err.friendlyMessage || "This slot was just booked. Please choose another.");
         selectedSlot = null;
@@ -696,6 +850,12 @@ document.addEventListener("DOMContentLoaded", () => {
     errorEl.style.display = "none";
     contentEl.style.display = "none";
 
+    if (typeof MindCareAPI !== "undefined" && MindCareAPI.hasToken && !MindCareAPI.hasToken()) {
+      loadingEl.style.display = "none";
+      renderSessionExpiredCard(errorEl, loadMyAppointments);
+      return;
+    }
+
     try {
       const data = await MindCareAPI.getMyAppointments();
       loadingEl.style.display = "none";
@@ -746,6 +906,10 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     } catch (err) {
       loadingEl.style.display = "none";
+      if (isUnauthorizedError(err)) {
+        renderSessionExpiredCard(errorEl, loadMyAppointments);
+        return;
+      }
       errorEl.innerHTML = `
         <p style="color:var(--brick); margin-bottom:12px;">${escapeHtml(err.friendlyMessage || "Unable to load appointments.")}</p>
         <button type="button" class="btn btn-secondary btn-sm" id="mc-retry-appts">↻ Retry</button>
@@ -833,7 +997,12 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (err) {
         this.disabled = false;
         this.textContent = "Yes, Cancel Session";
-        alert(err.friendlyMessage || "Unable to cancel appointment.");
+        if (isUnauthorizedError(err)) {
+          closeModal();
+          openReauthModal(loadMyAppointments);
+        } else {
+          alert(err.friendlyMessage || "Unable to cancel appointment.");
+        }
       }
     });
   }

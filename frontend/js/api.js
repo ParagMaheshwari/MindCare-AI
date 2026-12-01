@@ -246,24 +246,28 @@ const MindCareAPI = (() => {
 
     if (response.status === 401) {
       const err = new Error("unauthorized");
+      err.status = 401;
       err.friendlyMessage = "Session expired or invalid. Please log in again.";
       throw err;
     }
 
     if (response.status === 403) {
       const err = new Error("forbidden");
+      err.status = 403;
       err.friendlyMessage = "Access denied.";
       throw err;
     }
 
     if (response.status === 404) {
       const err = new Error("not_found");
+      err.status = 404;
       err.friendlyMessage = "Requested record not found.";
       throw err;
     }
 
     if (!response.ok) {
       const err = new Error("request_failed");
+      err.status = response.status;
       err.friendlyMessage = "Failed to load data from server.";
       throw err;
     }
@@ -338,18 +342,21 @@ const MindCareAPI = (() => {
 
     if (response.status === 401) {
       const err = new Error("unauthorized");
+      err.status = 401;
       err.friendlyMessage = "Session expired or invalid. Please log in again.";
       throw err;
     }
 
     if (response.status === 403) {
       const err = new Error("forbidden");
+      err.status = 403;
       err.friendlyMessage = "Access denied.";
       throw err;
     }
 
     if (response.status === 404) {
       const err = new Error("not_found");
+      err.status = 404;
       err.friendlyMessage = "Requested record not found.";
       throw err;
     }
@@ -357,6 +364,7 @@ const MindCareAPI = (() => {
     if (!response.ok) {
       const errData = await response.json().catch(() => ({}));
       const err = new Error("request_failed");
+      err.status = response.status;
       err.friendlyMessage = errData.detail || "Failed to delete record on server.";
       throw err;
     }
